@@ -1,0 +1,78 @@
+Inside CNN · 猫狗分类实验 / Cats and dogs
+
+图片来源 / Photographs
+
+Wikimedia Commons · CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+cat3.jpg  ·  Ty Swartz  ·  A focused kitten (Pixabay)
+https://commons.wikimedia.org/wiki/File:A_focused_kitten_%28Pixabay%29.jpg
+
+dog3.jpg  ·  Huoadg5888  ·  Fawn and white Welsh Corgi puppy standing on rear legs and sticking out the tongue
+https://commons.wikimedia.org/wiki/File:Fawn_and_white_Welsh_Corgi_puppy_standing_on_rear_legs_and_sticking_out_the_tongue.jpg
+
+cat1.jpg  ·  Ahmadjonova Azizaxon  ·  Cute cat 2024
+https://commons.wikimedia.org/wiki/File:Cute_cat_2024.jpg
+
+dog1.jpg  ·  janbarkmann  ·  Perrito Labrador
+https://commons.wikimedia.org/wiki/File:Perrito_Labrador.jpg
+
+cat2.jpg  ·  Mwray11  ·  Sleepy Kitty
+https://commons.wikimedia.org/wiki/File:Sleepy_Kitty.jpg
+
+dog2.jpg  ·  jaclou-dl  ·  Golden Retriever puppy (3813393)
+https://commons.wikimedia.org/wiki/File:Golden_Retriever_puppy_%283813393%29.jpg
+
+
+教程和演示网络 / Tutorial and demonstration models
+
+https://github.com/ZnsNgk/CNN_Cats_vs_Dogs_Course/blob/main/CNN_CatvsDog/model.py
+https://github.com/ZnsNgk/CNN_Cats_vs_Dogs_Course/blob/main/CNN_CatvsDog/train.py
+https://github.com/pytorch/vision/blob/v0.19.1/torchvision/models/resnet.py
+https://download.pytorch.org/models/resnet34-b627a593.pth
+
+原教程自定义的 ResNet34 在第一组残差块也进行下采样，最后直接输出两个类别。
+本页使用 torchvision 0.19.1 的 ResNet34（ImageNet-1K V1 预训练权重）离线计算演示数据。
+两者的四组残差块数量均为 3、4、6、3。输入为 224 × 224 时，教程的各组输出边长为
+28、14、7、4，演示网络为 56、28、14、7。图中的类别名是模型预测结果。
+
+The tutorial's custom ResNet34 downsamples in the first residual stage and has a
+two-class output. This demonstration uses features precomputed with torchvision
+0.19.1 ResNet34 and the ImageNet-1K V1 checkpoint. Both use 3, 4, 6 and 3 blocks.
+For a 224 × 224 input, spatial sizes are 28, 14, 7 and 4 in the tutorial and
+56, 28, 14 and 7 in the demo. The class names are model predictions.
+
+
+计算方法 / Method
+
+将照片的短边缩至 224 像素，居中裁剪正方形，再按 ImageNet 均值和标准差归一化。
+将 1,000 类 softmax 结果中的家猫类（索引 281–285）和家犬类（151–268）分别相加，
+再除以两者之和。这个相对分数忽略了其他类别，也受两组类别数差异的影响。
+
+Resize the shorter side to 224 pixels, center crop to a square and normalize
+with ImageNet channel statistics. Sum softmax probabilities for domestic cats
+(indices 281–285) and dogs (151–268), then divide each sum by their combined
+mass. Relative scores exclude all other labels. Group sizes can affect them.
+
+每组展示四个通道，优先选择空间响应变化明显、彼此相关性较低的特征图。
+每张图单独除以最大值，便于观察空间分布。不同图的亮度不能直接比较。
+类别激活图（CAM）以猫狗范围内得分最高的单个类别为目标。用其全连接层权重将
+最后一组的 512 个通道加权求和，取正值并除以最大值，得到 7 × 7 热力图。
+这些图均来自原始预训练网络，捷径系数为 1。
+
+Each stage shows four channels chosen for spatial variation and low redundancy.
+Each map is scaled by its own maximum. Brightness cannot be compared across
+maps. The class activation map (CAM) uses the highest-scoring single cat or dog
+class. Its classifier weights combine the final 512 channels. Keep positive
+responses and divide by the maximum to obtain a 7 × 7 map. The stage maps and
+CAM use the unmodified network, with the shortcut coefficient set to 1.
+
+滑块控制第二组的第二个残差块（layer2[1]）。对全部 128 个通道计算
+ReLU(αx + F(x))，将结果传给后续网络。α 从 0 到 1，每 0.1 重新推理一次。
+页面选取其中一个通道演示加法。分支值保留四位小数，分类分数使用原始张量计算。
+
+The slider controls the second block of the second stage, layer2[1]. Apply
+ReLU(αx + F(x)) to all 128 channels and recompute downstream scores for each
+α from 0 through 1 in increments of 0.1. The arithmetic view uses one channel
+and rounds its two inputs to four decimal places. Classification uses the
+original unrounded tensors.

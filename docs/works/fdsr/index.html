@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07070e">
+  <meta name="description" content="许鹏程 · FDSR 可解释单幅图像超分辨率。看一张照片如何经过 32 步分频重建，恢复边缘和纹理。">
+  <title>FDSR · 让清晰有迹可循 | 许鹏程</title>
+  <link rel="icon" href="../../assets/px.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/urban-fdsr.webp" as="image">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="fdsr.css">
+  <link rel="stylesheet" href="network.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="research.css">
+  <script defer src="network.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="research.js"></script>
+  <script defer src="fdsr.js"></script>
+  <script defer src="scene.js"></script>
+</head>
+<body>
+  <header id="fd-header">
+    <a class="skip" href="#main" data-t="skip"></a>
+    <div class="wrap bar">
+      <div class="fd-brand">
+        <a class="logo" href="../../index.html" aria-label="PX · Home">
+          <svg class="mark" aria-hidden="true" viewBox="0 0 72 36" fill="currentColor">
+            <path d="M11 3h18c14 0 11 20-3 20H13l-3 10H2l5.2-16H26c4.7 0 6.1-7 1.8-7H8.7z"/>
+            <path d="M36 3h9l5 9 9-9h10L53.5 18 62 33H52l-5-10-10 10H26l17-16z"/>
+            <circle cx="68" cy="30" r="3.3" fill="#a47aff"/>
+          </svg>
+        </a>
+        <a class="fd-return" href="../../works.html"><span data-icon="left"></span><span data-t="works"></span></a>
+      </div>
+      <nav id="nav">
+        <a href="#intro" data-t="overview"></a>
+        <a href="#compare" data-t="effects"></a>
+        <a href="#network" data-t="network"></a>
+        <a href="#lab" data-t="lab"></a>
+        <a href="#research" data-t="results"></a>
+        <a class="fd-more" href="#analysis" data-t="ablation"></a>
+        <a class="fd-more" href="#robustness" data-t="robustness"></a>
+        <a href="#paper" data-t="paper"></a>
+      </nav>
+      <div class="tools">
+        <button id="pause" class="round" type="button" aria-label="Pause"><span data-icon="pause"></span></button>
+        <div class="locale" role="group" aria-label="Language">
+          <span data-icon="globe"></span>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-label="中文">中</button><span>/</span>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        </div>
+        <button class="menu-toggle" aria-controls="nav" aria-expanded="false"><span data-icon="menu"></span><span data-icon="close"></span></button>
+      </div>
+    </div>
+    <div class="fd-progress"></div>
+  </header>
+  <main id="main">
+    <section id="intro">
+      <div class="fd-hero">
+        <div class="fd-sky" aria-hidden="true"></div>
+        <div class="fd-art" aria-hidden="true">
+          <div class="fd-glass"><i></i><i></i><i></i><img src="assets/urban-fdsr.webp" alt="" fetchpriority="high"></div>
+        </div>
+        <div class="wrap fd-start">
+          <div class="fd-eyebrow" lang="en">IEEE Transactions on Image Processing<span>2024</span></div>
+          <h1>FDSR</h1>
+          <div class="fd-tag" data-t="tag"></div>
+          <p class="fd-summary" data-t="summary"></p>
+          <div class="fd-author"><span data-t="name"></span><span data-t="role"></span></div>
+          <div class="fd-actions">
+            <a class="btn primary" href="#compare"><span data-t="see"></span><span data-icon="down"></span></a>
+            <a class="fd-open" href="https://doi.org/10.1109/TIP.2024.3368960" target="_blank" rel="noopener noreferrer"><span data-t="read"></span><span data-icon="external"></span></a>
+          </div>
+        </div>
+        <div class="wrap fd-cue">
+          <a href="#compare"><span class="fd-mouse"></span><span data-t="scroll"></span></a>
+          <div class="fd-frames" role="group">
+            <button type="button" data-frame="0" aria-pressed="true"><span>01</span><span data-t="image"></span></button>
+            <button type="button" data-frame="1" aria-pressed="false"><span>02</span><span data-t="split"></span></button>
+            <button type="button" data-frame="2" aria-pressed="false"><span>03</span><span data-t="join"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="compare" class="wrap fd-section">
+      <div class="fd-kicker">01 / SUPER-RESOLUTION</div>
+      <h2 class="fd-heading" data-t="why"></h2>
+      <p class="fd-lead" data-t="whyText"></p>
+      <div class="fd-switch" role="group">
+        <button type="button" data-case="urban" aria-pressed="true"><span data-t="urban"></span> <b>×3</b></button>
+        <button type="button" data-case="manga" aria-pressed="false"><span data-t="manga"></span> <b>×4</b></button>
+      </div>
+      <div class="fd-compare-grid">
+        <div class="fd-window">
+          <div class="fd-crop">
+            <img class="fd-after" src="assets/urban-fdsr-patch.png" alt="" draggable="false">
+            <img class="fd-before" src="assets/urban-bicubic-patch.png" alt="" draggable="false">
+            <div class="fd-split-line"><span data-icon="slide"></span></div>
+            <span class="fd-badge fd-l"></span><span class="fd-badge fd-r"></span>
+            <input class="fd-slider" type="range" min="0" max="100" value="48">
+            <div class="fd-lens" hidden></div>
+          </div>
+          <div class="fd-picture-base"><span data-t="hint"></span><button class="fd-full" aria-pressed="false"><span data-icon="expand"></span><span data-t="full"></span></button><button class="fd-zoom" aria-pressed="false"><span data-icon="magnify"></span><span data-t="zoom"></span></button></div>
+        </div>
+        <div class="fd-source">
+          <figure id="fd-context">
+            <img src="assets/urban-fdsr.webp" loading="lazy" width="1026" height="681" alt="">
+            <div></div>
+          </figure>
+          <div id="fd-textures" hidden></div>
+          <small class="fd-caption"></small>
+          <h3 class="fd-observe"></h3>
+          <p class="fd-interpret"></p>
+          <div class="fd-selects">
+            <label><span data-t="left"></span><select id="fd-left"></select></label>
+            <label><span data-t="right"></span><select id="fd-right"></select></label>
+          </div>
+          <button class="fd-gt text-link"><span data-icon="eye"></span><span id="fd-ref"></span></button>
+        </div>
+      </div>
+      <div class="fd-finding">
+        <span class="fd-where"></span>
+        <p class="fd-gain"></p>
+        <a class="text-link" href="#research"><span data-t="metrics"></span><span data-icon="down"></span></a>
+      </div>
+    </section>
+    <section id="frequency" class="fd-section">
+      <div class="wrap">
+        <div class="fd-kicker">02 / SPATIAL FREQUENCY</div>
+        <h2 class="fd-heading" data-t="idea"></h2>
+        <p class="fd-lead" data-t="ideaText"></p>
+        <div class="fd-bands"></div>
+        <p class="fd-note" data-t="illustration"></p>
+      </div>
+    </section>
+    <section id="network"></section>
+    <section id="lab"></section>
+    <section id="research"></section>
+    <section id="paper">
+      <div class="fd-end-art" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="fd-kicker">09 / PUBLICATION</div>
+        <h2 class="fd-heading" data-t="ending"></h2>
+        <p class="fd-tit" lang="en">FDSR: An Interpretable Frequency Division Stepwise Process Based Single-Image Super-Resolution Network</p>
+        <p class="fd-by" lang="en"><strong>Pengcheng Xu</strong>, Qun Liu, Huanan Bao, Ruhui Zhang, Lihua Gu, Guoyin Wang</p>
+        <p class="fd-journal" lang="en">IEEE Transactions on Image Processing · Vol. 33 · 1710–1725 · 2024</p>
+        <div class="fd-actions">
+          <a class="btn primary" href="https://doi.org/10.1109/TIP.2024.3368960" target="_blank" rel="noopener noreferrer"><span data-icon="paper"></span><span data-t="read"></span><span data-icon="external"></span></a>
+          <a class="btn secondary" href="https://github.com/ZnsNgk/FDSR" target="_blank" rel="noopener noreferrer"><span data-icon="github"></span>GitHub<span data-icon="external"></span></a>
+        </div>
+        <div class="fd-doi">DOI &nbsp; 10.1109/TIP.2024.3368960</div>
+      </div>
+    </section>
+    <noscript>FDSR · 请启用 JavaScript 体验交互演示。 Enable JavaScript to explore the interactive study. <a href="../../works.html">返回 · Back</a></noscript>
+  </main>
+  <footer><div class="wrap"><a class="text-link" href="../../works.html"><span data-icon="left"></span><span data-t="works"></span></a><span>© 2026 Pengcheng Xu</span><a class="text-link" href="#intro"><span data-t="top"></span><span data-icon="up"></span></a></div></footer>
+</body>
+</html>

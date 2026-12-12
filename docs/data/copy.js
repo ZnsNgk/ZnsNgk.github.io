@@ -1,0 +1,42 @@
+window.copy = {
+  zh: {
+    nav: ["首页", "关于我", "教育经历", "科研成果", "工程实践", "成果展示", "联系我"],
+    skip: "跳至正文", navigation: "主导航", menu: "导航菜单", language: "选择语言",
+    title: "许鹏程 Pengcheng Xu | 计算机视觉与 AI 系统",
+    description: "许鹏程，重庆邮电大学博士研究生。研究计算机视觉与可解释 AI，开发深度学习计算平台。",
+    degree: "博士研究生", role: "AI 算法研发",
+    play: "播放星云动效", pause: "暂停星云动效",
+    about: "关于我", education: "教育经历", interests: "研究方向",
+    research: "科研成果", papers: "研究论文", patents: "授权发明专利", grants: "科研项目",
+    researchLinks: ["论文", "专利", "项目"], grantNumber: "项目号", paper: "论文", code: "源代码",
+    patentDate: date => `${date}授权`, patentHolder: name => `专利权人　${name}`,
+    inventorRank: (rank, total) => `发明人排名 ${rank}/${total}`, citedPaper: "查看审查引文中的论文",
+    featured: "代表作", casZone: zone => `中科院 ${zone} 区`,
+    engineering: "工程实践", skills: "专业技能", honors: "荣誉与资质",
+    contact: "联系我", invitation: "欢迎和我交流计算机视觉、可解释 AI 与科研计算平台，或探讨合作机会。",
+    copy: "复制邮箱地址", copied: "邮箱地址已复制", manual: "请选中邮箱地址并手动复制",
+    top: "返回顶部", back: "返回首页", works: "成果展示", worksDescription: "许鹏程的科研与工程成果专题。",
+    empty: "专题正在准备中", emptyText: "这里将逐项介绍我的研究与工程实践。在此之前，欢迎先看看首页的论文与项目。",
+    overview: "查看科研成果", open: "查看专题"
+  },
+  en: {
+    nav: ["Home", "About", "Education", "Research", "Engineering", "Work", "Contact"],
+    skip: "Skip to content", navigation: "Main navigation", menu: "Navigation menu", language: "Choose language",
+    title: "Pengcheng Xu | Computer Vision & AI Systems",
+    description: "Pengcheng Xu, PhD student at Chongqing University of Posts and Telecommunications. Computer vision, interpretable AI and research computing.",
+    degree: "PhD Student", role: "AI Research & Engineering",
+    play: "Play nebula animation", pause: "Pause nebula animation",
+    about: "About me", education: "Education", interests: "Research interests",
+    research: "Research", papers: "Research papers", patents: "Granted invention patents", grants: "Research projects",
+    researchLinks: ["Papers", "Patents", "Projects"], grantNumber: "Grant No.", paper: "Paper", code: "Code",
+    patentDate: date => `Granted ${date}`, patentHolder: name => `Patent holder · ${name}`,
+    inventorRank: (rank, total) => `Inventor ${rank} of ${total}`, citedPaper: "View paper cited during examination",
+    featured: "Featured", casZone: zone => `CAS Zone ${zone}`,
+    engineering: "Engineering", skills: "Skills", honors: "Honors & qualifications",
+    contact: "Get in touch", invitation: "I’d love to hear from you about computer vision, interpretable AI, research computing or opportunities to collaborate.",
+    copy: "Copy email address", copied: "Email address copied", manual: "Select the email address and copy it manually",
+    top: "Back to top", back: "Back home", works: "Selected work", worksDescription: "Research and engineering projects by Pengcheng Xu.",
+    empty: "Project stories coming soon", emptyText: "I’m preparing a closer look at each project. For now, you can find my papers and engineering work on the homepage.",
+    overview: "Browse publications", open: "View project"
+  }
+};

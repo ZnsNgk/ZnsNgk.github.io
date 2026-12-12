@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="739" height="563" viewBox="0 0 739 563">
+  <defs>
+    <pattern id="dust" width="341" height="239" patternUnits="userSpaceOnUse">
+      <path stroke="#cbc9ff" opacity=".4" stroke-width="1.1" stroke-linecap="round" d="M14 72h.1M92 5h.1M211 50h.1M229 201h.1M160 180h.1M294 121h.1M325 30h.1M60 149h.1M45 200h.1M270 2h.1M137 97h.1M98 117h.1M311 201h.1M188 95h.1M16 127h.1M44 60h.1M239 109h.1M204 150h.1"/>
+    </pattern>
+    <pattern id="dust2" width="463" height="287" patternUnits="userSpaceOnUse">
+      <path stroke="#8678e1" opacity=".6" stroke-width="1.45" stroke-linecap="round" d="M34 37h.1M219 146h.1M391 122h.1M40 124h.1M77 253h.1M322 234h.1M127 127h.1M211 90h.1M260 73h.1M278 75h.1M437 174h.1M257 199h.1M100 70h.1M95 309h.1M177 203h.1M360 37h.1M407 232h.1M442 24h.1"/>
+    </pattern>
+    <radialGradient id="glow"><stop stop-color="white"/><stop offset=".18" stop-color="#9f80ff" stop-opacity=".65"/><stop offset="1" stop-color="#733aff" stop-opacity="0"/></radialGradient>
+    <g id="star"><circle r="8" fill="url(#glow)"/><circle r="1" fill="#faf6ff"/></g>
+  </defs>
+  <path fill="url(#dust)" d="M0 0h739v563H0z"/><path fill="url(#dust2)" d="M0 0h739v563H0z"/>
+  <g opacity=".8"><use href="#star" x="92" y="320"/><use href="#star" x="440" y="260"/><use href="#star" x="657" y="440"/><use href="#star" x="310" y="66"/></g>
+  <path stroke="#dddfff" opacity=".86" stroke-width="1.75" stroke-linecap="round" d="M108 88h.1M520 368h.1M309 207h.1M73 505h.1M238 392h.1M590 49h.1M663 210h.1M372 425h.1M493 34h.1M154 469h.1M408 139h.1M276 447h.1M610 158h.1M485 526h.1M669 33h.1M345 307h.1M450 350h.1M61 133h.1M142 195h.1"/>
+</svg>

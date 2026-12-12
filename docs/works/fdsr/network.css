@@ -1,0 +1,158 @@
+/* The light paths sit behind ordinary links, labels and keyboard controls. */
+#network {
+  --net-ice: #82d8ff;
+  --net-gold: #ffce82;
+  padding-block: clamp(76px, 7vw, 125px);
+  background: radial-gradient(ellipse 60% 22% at 54% 26%, #29206730, transparent);
+}
+.net-overview .fd-lead { max-width: 45em; }
+.net-machine { position: relative; margin-block: 30px 10px; aspect-ratio: 1240 / 470; }
+.net-machine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/stars.svg") center / cover;
+  mask-image: radial-gradient(ellipse 58% 58%, black, transparent);
+  opacity: .78;
+  pointer-events: none;
+}
+.net-machine canvas, .net-demo canvas { display: block; width: 100%; height: 100%; position: relative; }
+.net-port {
+  position: absolute;
+  left: var(--net-wide-x);
+  top: var(--net-wide-y);
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  padding-inline: 5px;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  color: var(--net-tint);
+  font-size: clamp(13px, 1.28vw, 19px);
+  line-height: 1.35;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color .2s;
+}
+.net-port svg { width: 1.25em; height: 1.25em; transition: transform .22s; }
+.net-port small { font-weight: 500; letter-spacing: .03em; font-size: .8em; }
+.net-port:hover, .net-port:focus-visible { color: white; }
+.net-port:hover svg, .net-port:focus-visible svg { transform: scale(1.18); }
+.net-controls { display: flex; align-items: center; gap: 12px; }
+.net-overview .net-controls { max-width: 520px; margin: auto; }
+.net-controls button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+  background-color: #b4a7ff0b;
+  border: 1px solid #c7b7ff36;
+  transition: background-color .18s, border-color .18s;
+}
+.net-controls button:hover { background-color: #ae99ff22; border-color: var(--accent); }
+.net-controls svg { width: 16px; height: 16px; }
+.net-controls input {
+  width: 100%;
+  min-width: 0;
+  margin: 0 5px;
+  height: 42px;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  --net-track: linear-gradient(90deg, var(--net-ice), var(--accent) var(--net-pct), #ada2f037 var(--net-pct));
+}
+.net-controls input::-webkit-slider-runnable-track { height: 3px; border-radius: 4px; background: var(--net-track); }
+.net-controls input::-moz-range-track { height: 3px; border-radius: 4px; background: var(--net-track); }
+.net-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  margin-top: -5.5px;
+  background: #efeaff;
+  box-shadow: 0 0 14px #9873fb99;
+}
+.net-controls input::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: #efeaff; }
+.net-readout { flex: none; color: #ccc7e3; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; min-width: 5em; }
+.net-inside { margin-top: clamp(96px, 10vw, 160px); scroll-margin-top: 28px; }
+.net-tabs { display: flex; gap: clamp(22px, 4vw, 64px); margin-top: 38px; border-bottom: 1px solid var(--line); }
+.net-tabs button {
+  position: relative;
+  font-weight: 600;
+  font-size: clamp(15px, 1.42vw, 20px);
+  letter-spacing: -.015em;
+  padding: 14px 2px 17px;
+  min-height: 48px;
+  color: var(--soft);
+  transition: color .2s;
+}
+.net-tabs button[aria-selected=true], .net-tabs button:hover { color: var(--net-tint); }
+.net-tabs button::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 0 14px currentColor;
+  transform: scaleX(0);
+  transition: transform .22s;
+}
+.net-tabs button[aria-selected=true]::after { transform: scaleX(1); }
+.net-exhibit { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(304px, 1fr); gap: 6%; align-items: center; padding-top: 42px; }
+.net-view {
+  position: relative;
+  padding: 0 clamp(14px, 2vw, 28px) clamp(14px, 1.6vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: clamp(18px, 2vw, 32px);
+  background: radial-gradient(ellipse at 48% 35%, #211b4260, transparent 75%), linear-gradient(142deg, #1414229c, #0e0b1c57);
+  overflow: hidden;
+}
+.net-demo { aspect-ratio: 680 / 412; }
+.net-view .net-controls { padding-top: 10px; border-top: 1px solid var(--line); }
+.net-note { font-size: 13px; margin-top: 12px; text-align: center; color: #a8a5c3; }
+.net-explain { padding: 10px 0; }
+.net-title { font-size: clamp(26px, 2.5vw, 41px); line-height: 1.24; letter-spacing: -.03em; text-wrap: balance; margin: 12px 0 22px; }
+.net-type { color: var(--net-tint); font-size: 13px; line-height: 1.5; letter-spacing: .045em; font-weight: 600; }
+.net-description { font-size: clamp(16px, 1.22vw, 19px); text-wrap: pretty; }
+.net-extra { margin-top: 22px; }
+.net-extra summary {
+  width: fit-content;
+  list-style: none;
+  color: var(--net-tint);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  min-height: 42px;
+  font-weight: 500;
+}
+.net-extra summary::-webkit-details-marker { display: none; }
+.net-extra summary::before { content: "+"; display: grid; place-content: center; width: 20px; height: 20px; border: 1px solid; border-radius: 50%; line-height: 1; }
+.net-extra[open] summary::before { content: "−"; }
+.net-extra summary:hover { color: white; }
+.net-extra p { margin-top: 8px; color: #bbb7d0; font-size: 15px; }
+@media (max-width: 970px) {
+  .net-exhibit { grid-template-columns: 1fr; gap: 18px; padding-top: 30px; }
+  .net-view { width: min(100%, 710px); margin-inline: auto; }
+  .net-title { margin-bottom: 14px; }
+  .net-extra { margin-top: 12px; }
+}
+@media (max-width: 760px) {
+  .net-machine { aspect-ratio: 620 / 812; max-width: 508px; margin: 35px auto 16px; }
+  .net-port { left: var(--net-narrow-x); top: var(--net-narrow-y); font-size: clamp(13px, 3.7vw, 17px); }
+  .net-tabs { justify-content: space-between; gap: 5px; margin-top: 22px; }
+  .net-tabs button { font-size: clamp(12px, 3.5vw, 16px); padding-inline: 0; }
+  .net-controls { gap: 8px; }
+  .net-readout { font-size: 12px; }
+  .net-view { padding: 0 12px 12px; }
+  .net-demo { margin-inline: -6px; }
+  .net-note { font-size: 12px; }
+  .net-inside { margin-top: 82px; }
+}
