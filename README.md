@@ -28,9 +28,9 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 ## 发布到 GitHub Pages
 
 1. 本站使用 [ZnsNgk/ZnsNgk.github.io](https://github.com/ZnsNgk/ZnsNgk.github.io) 仓库，访问地址为 [https://znsngk.github.io/](https://znsngk.github.io/)。
-2. 将 `docs/`、`.gitignore` 和 `README.md` 提交到仓库的 `main` 分支，保留 `docs/` 目录结构。检查提交内容，确保没有带上原始简历、临时截图、日志和下载缓存。使用网页上传时也应只选择需要发布的文件。
-3. 按 [GitHub Pages 发布源配置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)，进入仓库 **Settings → Pages**，在 **Build and deployment** 下选择 **Deploy from a branch**，选择 `main` 分支和 `/docs` 文件夹，点击 **Save**。
-4. 部署完成后，打开 Pages 给出的地址，检查中英文切换、手机菜单、专题入口和图片加载。之后提交到该分支的 `docs/` 即可更新站点。
+2. Pages 从 `main` 分支的根目录发布。`.nojekyll` 保留静态文件，根目录的 `index.html`、`works.html`、`assets`、`data` 和 `works` 是指向 `docs/` 内同名内容的相对符号链接。日常维护只需编辑 `docs/`。在不支持符号链接的系统上也可按上面的命令预览 `docs/`。
+3. 检查改动，确保没有包含原始简历、压缩包、临时截图、日志或下载缓存。将改动推送到 `main` 后，在 [Actions](https://github.com/ZnsNgk/ZnsNgk.github.io/actions) 查看 Pages 部署进度。
+4. 部署完成后，打开个人主页，检查中英文切换、手机菜单、专题入口和图片加载。
 
 ## 更新内容
 
