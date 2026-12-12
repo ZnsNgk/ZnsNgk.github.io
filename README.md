@@ -94,6 +94,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 1. 选择简短的项目标识，用小写英文字母、数字和连字符组成。创建 `docs/works/<项目标识>/index.html`，将该专题的素材放在同目录下。
 2. 在专题页中读取 `px.language` 以保持语言一致，使用 `../../works.html` 返回成果页。不同专题可使用各自的布局和互动方式。
 3. 在 `docs/data/works.js` 的数组里加入以下结构的记录，替换所有尖括号中的内容。封面路径相对于 `docs/works.html`，建议采用约 2.3∶1 的横幅。页面会根据 `slug` 自动链接到对应专题。
+4. 如果前三个专题有变化，同步更新 `docs/works.html` 中 `#gallery` 的链接、封面和简称。这样在脚本加载前就能打开专题。脚本加载后会按数组补齐双语文案和其余卡片。
 
 ```js
 window.works = [

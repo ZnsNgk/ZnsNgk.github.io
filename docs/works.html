@@ -8,22 +8,40 @@
   <title>成果展示 | 许鹏程 Pengcheng Xu</title>
   <link rel="icon" href="assets/px.svg" type="image/svg+xml">
   <link rel="preload" href="assets/vendor/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261213">
   <script defer src="data/works.js"></script>
   <script defer src="data/copy.js"></script>
-  <script defer src="assets/app.js"></script>
+  <script defer src="assets/app.js?v=20261213"></script>
   <script defer src="assets/nebula.js"></script>
 </head>
 <body data-page="works">
   <header></header>
   <main id="main">
-    <section class="hero gallery-hero">
+    <section class="hero gallery-hero has-work">
       <div class="cosmos" aria-hidden="true"><div class="nebula"></div></div>
-      <div class="wrap hero-inner"></div>
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <a class="back" href="./index.html#home">返回首页 · Home</a>
+          <h1 class="gradient">成果展示</h1>
+        </div>
+      </div>
       <div class="wrap hero-base"></div>
-      <div class="wrap" id="gallery"></div>
+      <!-- Keep working links and covers available before the language scripts load. -->
+      <div class="wrap" id="gallery">
+        <a class="feature" href="works/fdsr/index.html">
+          <div class="feature-cover"><img src="works/fdsr/cover.webp" alt=""></div>
+          <div class="feature-body"><h2>FDSR</h2></div>
+        </a>
+        <a class="feature" href="works/nebulagrid/index.html">
+          <div class="feature-cover"><img src="works/nebulagrid/cover.webp" alt=""></div>
+          <div class="feature-body"><h2>NebulaGrid</h2></div>
+        </a>
+        <a class="feature" href="works/cnn/index.html">
+          <div class="feature-cover"><img src="works/cnn/cover.webp" alt=""></div>
+          <div class="feature-body"><h2>Inside CNN</h2></div>
+        </a>
+      </div>
     </section>
-    <noscript><h1>成果展示 · Selected Work</h1><a href="./">返回首页 · Home</a></noscript>
   </main>
   <footer></footer>
 </body>

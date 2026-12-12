@@ -59,11 +59,34 @@
         <button class="menu-toggle" aria-label="${copy.menu}" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button>
       </div></div>`;
   }
+  function renderGallery() {
+    // Keep the initial links usable if the project list is slow or unavailable.
+    if (!Array.isArray(window.works)) return;
+    const list = $('#gallery');
+    while (list.children.length > window.works.length) list.lastElementChild.remove();
+    window.works.forEach((item, i) => {
+      // Reuse the cover across the first render and language changes.
+      let card = list.children[i];
+      if (!card) {
+        card = document.createElement('a');
+        card.className = 'feature';
+        card.innerHTML = '<div class="feature-cover"><img alt=""></div><div class="feature-body"></div>';
+        list.append(card);
+      }
+      card.href = `works/${item.slug}/index.html`;
+      const img = card.querySelector('img');
+      img.loading = i < 3 ? 'eager' : 'lazy';
+      if (img.getAttribute('src') !== item.cover) img.src = item.cover;
+      card.querySelector('.feature-body').innerHTML = `<h2>${item[lang].title}</h2><p>${item[lang].description}</p>
+        <span class="text-link">${copy.open}${icon('arrow')}</span>`;
+    });
+  }
   function renderHero() {
     const motion = `<button hidden class="motion round" data-pause="${copy.pause}" data-play="${copy.play}">${icon('pause')}${icon('play')}</button>`;
     $(gallery ? '.hero-base' : '.motion-slot').innerHTML = motion;
     if (gallery) {
-      const empty=!window.works.length;
+      renderGallery();
+      const empty=!$('#gallery').childElementCount;
       $('.gallery-hero').classList.toggle('has-work',!empty);
       $('.hero-inner').innerHTML = `<div class="intro">
         <a class="back" href="${home('home')}">${icon('left')}${copy.back}</a>
@@ -71,11 +94,6 @@
         ${empty ? `<h2>${copy.empty}</h2><p class="lead">${copy.emptyText}</p>
           <a href="${home('research')}" class="btn primary">${copy.overview}${icon('arrow')}</a>` : ''}
       </div>`;
-      $('#gallery').innerHTML = window.works.map(item=>`<a class="feature" href="works/${item.slug}/index.html">
-        <div class="feature-cover"><img src="${item.cover}" alt="" loading="lazy"></div>
-        <div class="feature-body"><h2>${item[lang].title}</h2><p>${item[lang].description}</p>
-        <span class="text-link">${copy.open}${icon('arrow')}</span></div>
-      </a>`).join('');
       return;
     }
     const names = lang==='zh' ? ['许鹏程','Pengcheng Xu'] : ['Pengcheng Xu','许鹏程'];
