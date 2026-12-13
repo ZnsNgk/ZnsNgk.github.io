@@ -310,13 +310,22 @@
   if(location.protocol==='file:') return;
   coda();
   async function setup() {
+    // Let the static hero finish first. Deep links can skip WebGL until the hero is visible.
+    const source=new Image();
+    source.src=glass.querySelector('img').src;
+    await source.decode();
+    await new Promise(resolve=>{
+      const loader=new IntersectionObserver(([entry])=>{
+        if(!entry.isIntersecting) return;
+        loader.disconnect();
+        resolve();
+      });
+      loader.observe(host);
+    });
     const canvas=document.createElement('canvas');
     const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
     if(!context) return;
-    // Keep the GPU texture independent of the responsive fallback's CSS size.
-    const source=new Image();
-    source.src=glass.querySelector('img').src;
-    const [T]=await Promise.all([import('../../assets/vendor/three.module.min.js'),source.decode()]);
+    const T=await import('../../assets/vendor/three.module.min.js');
     draw=scene(T,canvas,context,source);
     draw(progress);
     host.appendChild(canvas);

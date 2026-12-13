@@ -7,17 +7,17 @@
   <meta name="description" content="许鹏程 · FDSR 可解释单幅图像超分辨率。看一张照片如何经过 32 步分频重建，恢复边缘和纹理。">
   <title>FDSR · 让清晰有迹可循 | 许鹏程</title>
   <link rel="icon" href="../../assets/px.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/urban-fdsr.webp" as="image">
-  <link rel="stylesheet" href="../../assets/style.css">
-  <link rel="stylesheet" href="fdsr.css">
+  <link rel="preload" href="assets/urban-preview.webp" as="image">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261214">
+  <link rel="stylesheet" href="fdsr.css?v=20261214">
   <link rel="stylesheet" href="network.css">
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="research.css">
-  <script defer src="network.js"></script>
+  <script defer src="network.js?v=20261214"></script>
   <script defer src="lab.js"></script>
   <script defer src="research.js"></script>
-  <script defer src="fdsr.js"></script>
-  <script defer src="scene.js"></script>
+  <script defer src="fdsr.js?v=20261214"></script>
+  <script defer src="scene.js?v=20261214"></script>
 </head>
 <body>
   <header id="fd-header">
@@ -60,7 +60,7 @@
       <div class="fd-hero">
         <div class="fd-sky" aria-hidden="true"></div>
         <div class="fd-art" aria-hidden="true">
-          <div class="fd-glass"><i></i><i></i><i></i><img src="assets/urban-fdsr.webp" alt="" fetchpriority="high"></div>
+          <div class="fd-glass"><i></i><i></i><i></i><img src="assets/urban-preview.webp" alt="" fetchpriority="high"></div>
         </div>
         <div class="wrap fd-start">
           <div class="fd-eyebrow" lang="en">IEEE Transactions on Image Processing<span>2024</span></div>
@@ -94,8 +94,8 @@
       <div class="fd-compare-grid">
         <div class="fd-window">
           <div class="fd-crop">
-            <img class="fd-after" src="assets/urban-fdsr-patch.png" alt="" draggable="false">
-            <img class="fd-before" src="assets/urban-bicubic-patch.png" alt="" draggable="false">
+            <img class="fd-after" src="assets/urban-fdsr-patch.png" loading="lazy" alt="" draggable="false">
+            <img class="fd-before" src="assets/urban-bicubic-patch.png" loading="lazy" alt="" draggable="false">
             <div class="fd-split-line"><span data-icon="slide"></span></div>
             <span class="fd-badge fd-l"></span><span class="fd-badge fd-r"></span>
             <input class="fd-slider" type="range" min="0" max="100" value="48">
@@ -105,7 +105,7 @@
         </div>
         <div class="fd-source">
           <figure id="fd-context">
-            <img src="assets/urban-fdsr.webp" loading="lazy" width="1026" height="681" alt="">
+            <img src="assets/urban-preview.webp" data-original="assets/urban-fdsr.webp" width="1026" height="681" alt="">
             <div></div>
           </figure>
           <div id="fd-textures" hidden></div>

@@ -1,4 +1,6 @@
 #pet-lab, #res-lab { display: grid; }
+#pet-lab:empty, #res-lab:empty, .pet-load { min-height: 470px; }
+.pet-load { grid-column: 1/-1; display: grid; place-items: center; color: var(--cyan); }
 #pet-lab { grid-template-columns: 33% 37% 30%; }
 #res-lab { grid-template-columns: 64% 36%; }
 #pet-lab > div, #res-lab > div { min-width: 0; padding: var(--pad); }
@@ -68,6 +70,7 @@
   #photo-strip { gap: 4px; }
 }
 @media (max-width:960px) {
+  #pet-lab:empty, #res-lab:empty, .pet-load { min-height: 830px; }
   #pet-lab { grid-template-columns: 1fr 1fr; }
   #res-lab { grid-template-columns: 1fr; }
   #pet-lab .pet-output, #res-lab .coefficient { border: 0; border-top: 1px solid var(--line); grid-column: 1/-1; }
@@ -77,6 +80,8 @@
   .term b { font-size: 15px; }
 }
 @media (max-width:700px) {
+  #pet-lab:empty, #pet-lab .pet-load { min-height: 1280px; }
+  #res-lab:empty, #res-lab .pet-load { min-height: 760px; }
   #pet-lab { grid-template-columns: 1fr; }
   #pet-lab, #res-lab { --pad: 18px; }
   #pet-lab .pet-features { grid-row: 3; border: 0; border-top: 1px solid var(--line); }

@@ -8,18 +8,66 @@
   let seed = 82149;
   const rand = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296);
   const noise = () => rand() + rand() + rand() - 1.5;
-  let playing = true, visible = true, layer, raf, lastFrame = 0, time = 0;
+  const network = navigator.connection;
+  let playing = !(network?.saveData || ['slow-2g','2g'].includes(network?.effectiveType));
+  let visible = false, scheduled = false, failed = false, layer, raf, lastFrame = 0, time = 0;
   let x = 0, y = 0, targetX = 0, targetY = 0;
 
-  function createScene(T, canvas, context) {
-    const renderer = new T.WebGLRenderer({canvas, context, antialias: true, alpha: false});
-    const scene = new T.Scene();
-    const camera = new T.OrthographicCamera(-2, 2, 2, -2, 0.1, 20);
-    camera.position.z = 6;
-    const sphere = new T.Group(), waves = new T.Group();
-    scene.add(sphere, waves);
+  // Four static buffers and an orthographic camera are all this scene needs.
+  // The larger project scenes still load Three.js on their own pages.
+  function createScene(canvas, gl) {
     const lite = host.clientWidth < 760;
-    const scale = {value: 1}, clock = {value: 0};
+    const program = gl.createProgram();
+    function shader(type, code) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, code);
+      gl.compileShader(s);
+      gl.attachShader(program, s);
+      gl.deleteShader(s);
+    }
+    shader(gl.VERTEX_SHADER, `#version 300 es
+      layout(location=0) in vec3 position;
+      layout(location=1) in vec3 tint;
+      layout(location=2) in vec3 params;
+      uniform mat3 rotation;
+      uniform float scale, clock;
+      out vec3 light;
+      out float kind;
+      void main(){
+        vec3 p = rotation * position;
+        float depth = clamp(.72 + .26*p.z,.26,1.18);
+        float pulse = .90+.1*sin(clock*1.35 + position.x*7. + position.z*10.);
+        kind=params.z;
+        light=tint*params.x*depth*pulse;
+        gl_Position=vec4(p.xy*.5,0.,1.);
+        gl_PointSize=max(1.,scale*params.y*(.82+.25*depth));
+      }`);
+    shader(gl.FRAGMENT_SHADER, `#version 300 es
+      precision highp float;
+      uniform bool points;
+      in vec3 light;
+      in float kind;
+      out vec4 color;
+      void main(){
+        float a=1.;
+        if(points){
+          vec2 uv=abs(2.*gl_PointCoord-1.);
+          float r=length(uv);
+          a=1.-smoothstep(.25,1.,r);
+          if(kind>.5) a=exp(-5.*r*r)*(1.-smoothstep(.7,1.,r));
+          if(kind>1.5) {
+            a=.75*exp(-5.*r*r) + .76*exp(-abs(uv.x*uv.y)*380.-3.*r);
+          }
+        }
+        color=vec4(light*a,1.);
+      }`);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    const uniform = name => gl.getUniformLocation(program,name);
+    const scale = uniform('scale'), clock = uniform('clock'), rotation = uniform('rotation'), pointMode = uniform('points');
     const violet = [.45,.19,1], iris = [.25,.32,1], orchid = [.86,.28,1], ice = [.64,.72,1];
     const mix = (a,b,v) => a.map((c,i) => c+(b[i]-c)*v);
     const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
@@ -30,55 +78,33 @@
     };
 
     // Batch each layer into a single draw call. Sizes are in a 1000 px reference view.
-    function batch(group, isPoint) {
-      const xyz = [], colors = [], params = [];
+    function batch(isPoint) {
+      let data = [];
+      const vao = gl.createVertexArray();
+      let count;
       function vertex(p, color, energy, size=0, type=0) {
-        xyz.push(...p);
-        colors.push(...color);
-        params.push(energy, size, type);
+        data.push(...p, ...color, energy, size, type);
       }
       function build() {
-        const g = new T.BufferGeometry();
-        for (const [name, values] of Object.entries({position:xyz, tint:colors, params})) {
-          g.setAttribute(name, new T.Float32BufferAttribute(values,3));
+        count = data.length/9;
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+        data = null;
+        for (let i=0;i<3;i++) {
+          gl.enableVertexAttribArray(i);
+          gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12);
         }
-        const mat = new T.ShaderMaterial({
-          transparent:true, depthWrite:false, depthTest:false, blending:T.AdditiveBlending,
-          uniforms:{scale, clock},
-          vertexShader:`
-            attribute vec3 tint, params;
-            uniform float scale, clock;
-            varying vec3 light;
-            varying float kind;
-            void main(){
-              vec4 p = modelViewMatrix*vec4(position,1.);
-              float depth = clamp(.72 + .26*(p.z+6.),.26,1.18);
-              float pulse = .90+.1*sin(clock*1.35 + position.x*7. + position.z*10.);
-              kind=params.z;
-              light=tint*params.x*depth*pulse;
-              gl_Position=projectionMatrix*p;
-              gl_PointSize=max(1.,scale*params.y*(.82+.25*depth));
-            }`,
-          fragmentShader:isPoint ? `
-            varying vec3 light;
-            varying float kind;
-            void main(){
-              vec2 uv=abs(2.*gl_PointCoord-1.);
-              float r=length(uv);
-              float a=1.-smoothstep(.25,1.,r);
-              if(kind>.5) a=exp(-5.*r*r)*(1.-smoothstep(.7,1.,r));
-              if(kind>1.5) {
-                a=.75*exp(-5.*r) + .76*exp(-abs(uv.x*uv.y)*380.-3.*r);
-              }
-              gl_FragColor=vec4(light*a,1.);
-            }` : 'varying vec3 light; void main(){gl_FragColor=vec4(light,1.);}'
-        });
-        group.add(isPoint ? new T.Points(g,mat) : new T.LineSegments(g,mat));
       }
-      return {vertex, build};
+      function draw() {
+        gl.bindVertexArray(vao);
+        gl.uniform1i(pointMode, isPoint);
+        gl.drawArrays(isPoint ? gl.POINTS : gl.LINES,0,count);
+      }
+      return {vertex, build, draw};
     }
-    const points=batch(sphere,true), edges=batch(sphere,false);
-    const dust=batch(waves,true), ribbons=batch(waves,false);
+    const points=batch(true), edges=batch(false);
+    const dust=batch(true), ribbons=batch(false);
     function beacon(layer,p,c,s) {
       layer.vertex(p,c,.18,68*s,1);
       layer.vertex(p,c,.7,20*s,1);
@@ -190,21 +216,37 @@
       dust.vertex(p,rand()<.5 ? ice:violet,.08+rand()*.72,.65+rand()**4*2.5);
     }
     for (const b of [points,edges,dust,ribbons]) b.build();
+    // Column-major XYZ Euler rotation, shared by the points and lines of each layer.
+    const matrix = new Float32Array(9);
+    function rotate(rx,ry,rz) {
+      const a=cos(rx), b=sin(rx), c=cos(ry), d=sin(ry), e=cos(rz), f=sin(rz);
+      matrix.set([c*e, a*f+b*d*e, b*f-a*d*e,
+                  -c*f, a*e-b*d*f, b*e+a*d*f,
+                  d, -b*c, a*c]);
+      gl.uniformMatrix3fv(rotation,false,matrix);
+    }
+    function draw() {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(clock,time);
+      rotate(y*.35 + .12*sin(time*.1),x*.52+time*.057, .13*sin(time*.07));
+      points.draw(); edges.draw();
+      rotate(y*.19+.13*sin(time*.14),x*.25+.25*sin(time*.105),.08*sin(time*.19));
+      dust.draw(); ribbons.draw();
+    }
     function resize() {
       const density = Math.min(2, Math.max(lite ? 1.7 : 1, devicePixelRatio));
       const size = Math.min(lite ? 880 : 1550, Math.round(host.clientWidth*density));
-      renderer.setSize(size,size,false);
-      scale.value = size/1000;
-      renderer.render(scene,camera);
+      if (!size || canvas.width===size && canvas.height===size) return;
+      canvas.width=canvas.height=size;
+      gl.viewport(0,0,size,size);
+      gl.uniform1f(scale,size/1000);
+      draw();
     }
-    new ResizeObserver(resize).observe(host);
+    const observer=new ResizeObserver(resize);
+    observer.observe(host);
+    canvas.addEventListener('webglcontextlost',()=>observer.disconnect());
     resize();
-    return () => {
-      clock.value=time;
-      sphere.rotation.set(y*.35 + .12*sin(time*.1),x*.52+time*.057, .13*sin(time*.07));
-      waves.rotation.set(y*.19+.13*sin(time*.14),x*.25+.25*sin(time*.105),.08*sin(time*.19));
-      renderer.render(scene,camera);
-    };
+    return draw;
   }
 
   const frame = now => {
@@ -220,42 +262,53 @@
   };
   function resume() {
     cancelAnimationFrame(raf);
-    if(layer && !reduced.matches && playing && visible) raf=requestAnimationFrame(frame);
+    updateControl();
+    if(!playing || !visible || reduced.matches || document.hidden || failed) return;
+    if(layer) {
+      lastFrame=performance.now();
+      raf=requestAnimationFrame(frame);
+    } else if(!scheduled && document.readyState==='complete') {
+      // Let the browser paint the text and covers before building the particle buffers.
+      scheduled=true;
+      requestAnimationFrame(()=>{
+        if ('requestIdleCallback' in window) requestIdleCallback(init,{timeout:1200});
+        else setTimeout(init,0);
+      });
+    }
   }
   function updateControl() {
     const button = document.querySelector('.motion');
     if (!button) return;
-    button.hidden = !layer || reduced.matches;
+    button.hidden = failed || reduced.matches || (!layer && playing);
     button.dataset.playing=String(playing);
     button.setAttribute('aria-label',button.dataset[playing?'pause':'play']);
     button.title=button.getAttribute('aria-label');
   }
-  async function init() {
-    if (!reduced.matches && !layer && location.protocol!=='file:') {
-      const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl2',{antialias:true,alpha:false});
-      if(!gl) return;
-      try {
-        const T=await import('./vendor/three.module.min.js');
-        layer=createScene(T,canvas,gl);
-        host.append(canvas);
-        canvas.addEventListener('webglcontextlost',()=>{
-          layer=null;
-          canvas.remove();
-          updateControl();
-        });
-      } catch (err) {
-        console.warn('Static nebula',err);
-      }
+  function init() {
+    scheduled=false;
+    if(reduced.matches || !playing || !visible || document.hidden) return;
+    const canvas = document.createElement('canvas');
+    try {
+      const gl = canvas.getContext('webgl2',{antialias:true,alpha:false,depth:false,powerPreference:'low-power'});
+      if(!gl) { failed=true; updateControl(); return; }
+      layer=createScene(canvas,gl);
+      host.append(canvas);
+      canvas.addEventListener('webglcontextlost',()=>{
+        failed=true;
+        layer=null;
+        canvas.remove();
+        updateControl();
+      });
+    } catch (err) {
+      failed=true;
+      console.warn('Static nebula',err);
     }
-    updateControl();
     resume();
   }
   document.addEventListener('site:render',updateControl);
   document.addEventListener('click',e=>{
     if(!e.target.closest('.motion')) return;
     playing=!playing;
-    updateControl();
     resume();
   });
   hero.addEventListener('pointermove',e=>{
@@ -263,8 +316,10 @@
     targetY = e.clientY/innerHeight-.5;
   });
   hero.addEventListener('pointerleave',()=>{targetX=targetY=0;});
+  if (!('IntersectionObserver' in window) || !('ResizeObserver' in window)) return;
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; resume();}).observe(host);
-  reduced.addEventListener('change',init);
+  window.addEventListener('load',resume,{once:true});
+  reduced.addEventListener('change',resume);
   document.addEventListener('visibilitychange',resume);
-  init();
+  updateControl();
 })();

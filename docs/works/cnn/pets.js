@@ -1,6 +1,6 @@
 (() => {
   const $=s=>document.querySelector(s);
-  const photos=window.CNNPets;
+  let photos;
   let lang,index=0,stage=0,overlay=0,alpha=10,selected=0;
   const t=(zh,en)=>lang==='zh'?zh:en;
   const current=()=>photos[index];
@@ -177,9 +177,54 @@
       t('这张图里，改变捷径强度没有改变领先的类别。换成第一张白猫，再看两条曲线。','The same class leads at every setting for this photo. Try the first kitten to see the lines cross.');
     inspect();
   }
-  let initialized=false;
+  // These two panels share the same offline features. Classic scripts also work on file://.
+  let initialized=false, loading=false;
+  const panels=[$('#pet-lab'),$('#res-lab')];
+  function status() {
+    for(const panel of panels) {
+      const box=document.createElement('div');
+      box.className='pet-load';
+      box.setAttribute('role','status');
+      if(loading) box.textContent=t('正在加载实验…','Loading experiment…');
+      else {
+        const retry=document.createElement('button');
+        retry.textContent=t('加载失败，点击重试','Could not load. Retry');
+        retry.onclick=load;
+        box.append(retry);
+      }
+      panel.replaceChildren(box);
+    }
+  }
+  function load() {
+    if(initialized || loading) return;
+    observer.disconnect();
+    loading=true;
+    status();
+    const script=document.createElement('script');
+    script.src='pets/data.js';
+    script.onload=script.onerror=()=>{
+      loading=false;
+      photos=window.CNNPets;
+      if(!photos) { status(); return; }
+      // Keep a deep link in place if the first panel grows above it.
+      const anchor=[$('#code'),$('#residual')].find(node=>node.getBoundingClientRect().top<=innerHeight*.42);
+      const top=anchor?.getBoundingClientRect().top;
+      render();
+      initialized=true;
+      if(anchor) scrollBy({top:anchor.getBoundingClientRect().top-top,behavior:'instant'});
+    };
+    document.head.append(script);
+  }
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)) load();
+  },{rootMargin:'720px 0px'});
   window.CNNClassifier={
-    mount(value) { lang=value;render();initialized=true; },
-    setLanguage(value) { lang=value;render(); }
+    mount(value) {
+      lang=value;
+      document.querySelectorAll('a[href="#pets"],a[href="#residual"]').forEach(a=>a.addEventListener('click',load));
+      if(location.protocol==='file:' || ['#pets','#residual'].includes(location.hash)) load();
+      else panels.forEach(panel=>observer.observe(panel));
+    },
+    setLanguage(value) { lang=value; if(initialized) render(); else if(panels[0].hasChildNodes()) status(); }
   };
 })();

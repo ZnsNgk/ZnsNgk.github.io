@@ -1,4 +1,6 @@
 (() => {
+  // With a failed translation request the HTML still has working profile and project links.
+  if (!window.copy) return;
   const $ = selector => document.querySelector(selector);
   const gallery = document.body.dataset.page === 'works';
   const email = 'pxu204303@gmail.com';
@@ -15,7 +17,6 @@
     github: '<path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.79-.25.79-.56v-2.15c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.3-5.29-1.3-5.29-5.76 0-1.27.45-2.31 1.19-3.12-.12-.29-.51-1.47.11-3.08 0 0 .98-.31 3.19 1.19a11.17 11.17 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.61.23 2.79.11 3.08.74.81 1.19 1.85 1.19 3.12 0 4.47-2.72 5.46-5.31 5.75.42.36.79 1.07.79 2.16v3.15c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>',
     mail: '<rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/>',
     copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/>',
-    cap: '<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6q6 4 12 0v-6M22 9v7"/>',
     layers: '<path d="m2 7 10-5 10 5-10 5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',
     network: '<circle cx="5" cy="12" r="2.5"/><circle cx="17" cy="5" r="2.5"/><circle cx="17" cy="19" r="2.5"/><path d="m7 10.8 8-4.6M7 13.2l8 4.6M17 7.5v9"/>',
     pulse: '<path d="M2 12h4l3.6-9 4.8 18 3.6-9h4"/>',
@@ -76,7 +77,10 @@
       card.href = `works/${item.slug}/index.html`;
       const img = card.querySelector('img');
       img.loading = i < 3 ? 'eager' : 'lazy';
-      if (img.getAttribute('src') !== item.cover) img.src = item.cover;
+      if (img.getAttribute('src') !== item.cover) {
+        img.removeAttribute('srcset');
+        img.src = item.cover;
+      }
       card.querySelector('.feature-body').innerHTML = `<h2>${item[lang].title}</h2><p>${item[lang].description}</p>
         <span class="text-link">${copy.open}${icon('arrow')}</span>`;
     });
@@ -96,20 +100,12 @@
       </div>`;
       return;
     }
-    const names = lang==='zh' ? ['许鹏程','Pengcheng Xu'] : ['Pengcheng Xu','许鹏程'];
-    $('#identity').innerHTML = `
-      <img class="portrait" src="assets/avatar.jpg" width="144" height="144" alt="">
-      <div class="identity-text">
-        <h1>${names[0]} <span lang="${lang==='zh'?'en':'zh-CN'}">${names[1]}</span></h1>
-        <p class="affiliation">${window.profile[lang].education[0].school}</p>
-        <p class="position">${copy.degree} · ${copy.role}</p>
-      </div>
-      <div class="quick-links">
+    window.localizeProfile?.(lang);
+    $('.quick-links').innerHTML = `
         <a href="mailto:${email}">${icon('mail')}${email}</a>
         ${link('https://orcid.org/'+orcid,icon('orcid')+`<span title="${orcid}">ORCID</span>`+icon('external'))}
         ${link(github,icon('github')+'GitHub'+icon('external'))}
-        <a href="works.html">${icon('layers')}${copy.works}${icon('arrow')}</a>
-      </div>`;
+        <a href="works.html">${icon('layers')}${copy.works}${icon('arrow')}</a>`;
   }
   function renderPaper(d) {
     const links = [
@@ -177,26 +173,13 @@
     </section>`).join('')}`;
   }
   function renderHome(p) {
-    $('#sections').innerHTML = `
-    <section id="about" class="block">
-      ${title('01',copy.about)}
-      <div class="profile-grid">
-        <div class="profile-text">${p.bio.map(s=>`<p>${s}</p>`).join('')}</div>
-        <section id="education">
-          <h3 class="edu-title">${icon('cap')}${copy.education}</h3>
-          <ol class="timeline">${p.education.map(d=>`<li><span class="period">${d.period}</span>
-            <strong>${d.school}</strong><span class="degree">${d.degree}</span></li>`).join('')}</ol>
-        </section>
-      </div>
+    $('#directions').innerHTML = `
       <h3>${copy.interests}</h3>
       <div class="interests">${p.directions.map((d,i)=>`<article class="panel">
         ${icon(['layers','network','pulse'][i])}<h4>${d.title}</h4><p>${d.description}</p>
-      </article>`).join('')}</div>
-    </section>
-    <section class="block" id="research">
-      ${renderResearch(p)}
-    </section>
-    <section class="block" id="engineering">
+      </article>`).join('')}</div>`;
+    $('#research').innerHTML = renderResearch(p);
+    $('#engineering').innerHTML = `
       ${title('03',copy.engineering)}
       <div class="projects">${p.engineering.map((d,i)=>`<article class="panel project">
         <div class="meta">${icon(['server','terminal','cpu'][i])}${d.role}</div>
@@ -214,17 +197,16 @@
           <h4>${d.title}<span class="period">${d.year}</span></h4>
           <p>${d.detail}</p>
         </div>
-      </article>`).join('')}</div>
-    </section>
-    <section class="block" id="contact">
+      </article>`).join('')}</div>`;
+    $('#contact').innerHTML = `
       ${title('04',copy.contact)}
       <p>${copy.invitation}</p>
       <div class="actions">
         <div class="email"><a href="mailto:${email}">${icon('mail')}${email}</a>
           <button id="copy-email" title="${copy.copy}" aria-label="${copy.copy}">${icon('copy')}</button></div>
         ${link(github,icon('github')+'GitHub'+icon('external'),'btn secondary')}
-      </div>
-    </section>`;
+      </div>`;
+    for (const id of ['research','engineering','contact']) $('#'+id).hidden=false;
   }
 
   function highlight() {
@@ -250,7 +232,7 @@
     $('meta[name="description"]').content=gallery?copy.worksDescription:copy.description;
     renderHeader();
     renderHero();
-    if(!gallery) renderHome(window.profile[lang]);
+    if(!gallery && window.profile) renderHome(window.profile[lang]);
     $('footer').innerHTML=`<div class="wrap"><span>© ${new Date().getFullYear()} Pengcheng Xu</span>
       <a class="text-link" href="${gallery?'#main':'#home'}">${copy.top}${icon('up')}</a></div>`;
     observer?.disconnect();
@@ -261,12 +243,13 @@
           observer.unobserve(e.target);
         }
       }, {rootMargin:'0px 0px 30px'});
-      document.querySelectorAll('.block h2, article, .subhead').forEach(el=>{
-        if(el.getBoundingClientRect().top > innerHeight) {
-          el.classList.add('reveal');
-          observer.observe(el);
-        }
-      });
+      // Measure once before any class changes invalidate layout.
+      const belowFold = [...document.querySelectorAll('.block h2, article, .subhead')]
+        .filter(el=>el.getBoundingClientRect().top > innerHeight);
+      for(const el of belowFold) {
+        el.classList.add('reveal');
+        observer.observe(el);
+      }
     }
     highlight();
     document.dispatchEvent(new Event('site:render'));

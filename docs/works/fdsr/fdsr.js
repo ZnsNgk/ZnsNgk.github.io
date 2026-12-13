@@ -167,10 +167,9 @@
   // A two-scale Gaussian decomposition, deliberately distinct from model activations.
   const bands=['low','mid','high'];
   $('.fd-bands').innerHTML=bands.map(k=>'<figure><canvas width="600" height="400" aria-hidden="true"></canvas><figcaption><h3 data-t="'+k+'"></h3><p data-t="'+k+'Text"></p></figcaption></figure>').join('');
-  function drawBands() {
+  function drawBands(image) {
     const [a,b,c]=$$('.fd-bands canvas').map(n=>n.getContext('2d',{willReadFrequently:true}));
-    const image=$('.fd-glass img');
-    if(location.protocol==='file:' || !('filter' in a)) {
+    if(!image || location.protocol==='file:' || !('filter' in a)) {
       // Browsers with opaque local origins cannot read pixels. Use the pre-rendered
       // copies of the same three illustrations in that case.
       [a,b,c].forEach((ctx,i)=>{
@@ -198,9 +197,20 @@
     }
     b.putImageData(mid,0,0); c.putImageData(high,0,0);
   }
-  const bandLoader=new IntersectionObserver(([entry])=>{
-    if(entry.isIntersecting) {bandLoader.disconnect(); $('.fd-glass img').decode().then(drawBands);}
-  },{rootMargin:'650px'});
+  // The hero uses a lighter preview. Always derive frequency bands from the original.
+  const original=$('#fd-context img');
+  const bandLoader=new IntersectionObserver(entries=>{
+    for(const entry of entries) {
+      if(!entry.isIntersecting) continue;
+      bandLoader.unobserve(entry.target);
+      if(original.dataset.original) {
+        original.src=original.dataset.original;
+        delete original.dataset.original;
+      }
+      if(entry.target.id==='frequency') original.decode().then(()=>drawBands(original),()=>drawBands());
+    }
+  },{rootMargin:'200px'});
+  bandLoader.observe($('#fd-context'));
   bandLoader.observe($('#frequency'));
 
   const components=[[window.FDSRNetwork,'network'],[window.FDSRLab,'lab'],[window.FDSRResearch,'research']];

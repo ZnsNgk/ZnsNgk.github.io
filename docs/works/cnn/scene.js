@@ -95,7 +95,8 @@
     mode = value;
     const image = mode && cat.naturalWidth ? cat : null;
     if (mode && !image) {
-      if(!cat.src) cat.src = window.CNNPets?.find(p=>p.label==='cat')?.image || 'pets/cat1.jpg';
+      // The first example in the second lesson, even before its features load.
+      if(!cat.src) cat.src = window.CNNPets?.find(p=>p.label==='cat')?.image || 'pets/cat3.jpg';
       return;
     }
     for (let i=0;i<4;i++) plates[i]=texture(i,image);

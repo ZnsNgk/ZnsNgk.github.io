@@ -330,15 +330,6 @@ function honorsFor(lang) {
 
 window.profile = {
   zh: {
-    bio: [
-      "我在重庆邮电大学攻读计算机科学与技术博士学位。我想弄清楚，视觉模型如何从低分辨率图像中恢复细节，又依据哪些特征识别医学影像。",
-      "我用 PyTorch 实现模型，用消融实验和可视化分析各模块的作用。我也维护实验室的多 GPU 服务器，参与开发和部署了 NebulaGrid。"
-    ],
-    education: [
-      { period: "2022.09 – 至今", school: "重庆邮电大学", degree: "计算机科学与技术 · 博士在读" },
-      { period: "2019.09 – 2022.06", school: "重庆师范大学", degree: "计算机技术 · 硕士" },
-      { period: "2015.09 – 2019.06", school: "东南大学成贤学院", degree: "软件工程 · 本科" }
-    ],
     directions: [
       {
         title: "图像超分辨率与可解释性",
@@ -390,15 +381,6 @@ window.profile = {
     honors: honorsFor("zh")
   },
   en: {
-    bio: [
-      "I’m a PhD student in Computer Science and Technology at Chongqing University of Posts and Telecommunications. I study how vision models recover detail from low-resolution images and which features they rely on to interpret medical images.",
-      "I build models in PyTorch and use ablation studies and visualizations to understand what each component does. I also maintain our lab’s multi-GPU servers and helped develop and deploy NebulaGrid, our open-source computing platform."
-    ],
-    education: [
-      { period: "Sep 2022 – Present", school: "Chongqing University of Posts and Telecommunications", degree: "PhD student in Computer Science and Technology" },
-      { period: "Sep 2019 – Jun 2022", school: "Chongqing Normal University", degree: "Master’s in Computer Technology" },
-      { period: "Sep 2015 – Jun 2019", school: "Chengxian College, Southeast University", degree: "Bachelor’s in Software Engineering" }
-    ],
     directions: [
       {
         title: "Interpretable Image Super-Resolution",

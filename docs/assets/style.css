@@ -120,7 +120,7 @@ nav a[aria-current]::after { transform: translateX(-50%) scaleX(1); }
   left: min(calc(50% + 325px), 72.1%);
   top: 51.5%;
   transform: translate(-50%, -50%);
-  background: center/contain no-repeat url('nebula.webp');
+  background: center/contain no-repeat url('nebula-640.webp');
   mix-blend-mode: screen;
 }
 .nebula canvas { display: block; width: 100%; height: 100%; }
@@ -193,6 +193,9 @@ footer .text-link { font-size: 14px; color: #d1cbe4; }
 .gallery-hero .intro h2 { font-size: 24px; margin: 28px 0 14px; }
 .gallery-hero .btn { margin-top: 33px; }
 .gallery-hero .nebula { width: min(62vw,96svh); transform: translate(-50%,-50%) rotate(-24deg); }
+@media (min-resolution: 1.5dppx) and (min-width: 701px) {
+  .gallery-hero .nebula { background-image: url('nebula-960.webp'); }
+}
 .gallery-hero.has-work {
   display: flex;
   flex-direction: column;

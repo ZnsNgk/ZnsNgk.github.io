@@ -7,12 +7,11 @@
   <meta name="description" content="NebulaGrid 天枢 · 实验室 GPU 调度与管理平台。体验任务自动调度、课题组共享与用量统计，查看部署指南。">
   <title>NebulaGrid · 实验室算力调度 | 许鹏程</title>
   <link rel="icon" href="../../assets/px.svg" type="image/svg+xml">
-  <link rel="preload" href="cluster.webp" as="image">
-  <link rel="stylesheet" href="../../assets/style.css">
-  <link rel="stylesheet" href="nebulagrid.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261214">
+  <link rel="stylesheet" href="nebulagrid.css?v=20261214">
   <link rel="stylesheet" href="console.css">
-  <link rel="stylesheet" href="insights.css">
-  <script defer src="scene.js"></script>
+  <link rel="stylesheet" href="insights.css?v=20261214">
+  <script defer src="scene.js?v=20261214"></script>
   <script defer src="console.js"></script>
   <script defer src="insights.js"></script>
   <script defer src="nebulagrid.js"></script>
@@ -68,7 +67,10 @@
             <a class="ng-link" href="#deploy"><span data-t="local">部署到实验室</span><span data-icon="arrow"></span></a>
           </div>
         </div>
-        <div id="ng-scene" aria-hidden="true"><img src="cluster.webp" alt="" fetchpriority="high"></div>
+        <div id="ng-scene" aria-hidden="true">
+          <img src="cluster.webp" srcset="cluster-840.webp 840w, cluster-1024.webp 1024w, cluster.webp 1650w"
+               sizes="(max-width: 900px) min(100vw,685px), min(64vw,1170px,115svh)" alt="" fetchpriority="high">
+        </div>
         <div class="wrap ng-cue">
           <a href="#resources"><span class="ng-mouse"></span><span data-t="scroll">向下滚动，进入控制台</span></a>
         </div>
@@ -115,7 +117,7 @@
     </section>
     <section id="deploy" aria-labelledby="ng-end-title">
       <picture>
-        <source media="(max-width: 700px)" srcset="cover.webp">
+        <source media="(max-width: 700px)" srcset="cover-560.webp 1x, cover-880.webp 2x">
         <img alt="" loading="lazy" decoding="async" src="lab.webp" width="2400" height="1350">
       </picture>
       <div class="wrap ng-outro">

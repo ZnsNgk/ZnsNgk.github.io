@@ -74,7 +74,7 @@
 }
 .ngi-orbit::after {
   inset: -12%;
-  background: center / cover no-repeat url('../../assets/nebula.webp');
+  background: center / cover no-repeat url('../../assets/nebula-960.webp');
   opacity: .55;
   mix-blend-mode: screen;
   mask-image: radial-gradient(closest-side, black 25%, transparent);

@@ -715,7 +715,10 @@
         photo.src = "assets/urban-" + name + "-patch.png";
       });
     }
-    Promise.all(["bicubic", "fdsr", "hr"].map(image)).then(([low, high, reference]) => {
+    const preload = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      preload.disconnect();
+      const [low, high, reference] = await Promise.all(["bicubic", "fdsr", "hr"].map(image));
       // Keep a labeled stripe example if images fail or file:// blocks pixel reads.
       let bank;
       if (low) {
@@ -732,7 +735,8 @@
       if (!bank) labelPanel();
       overview.ready();
       inside.ready();
-    });
+    }, { rootMargin: "650px" });
+    preload.observe(root);
   }
 
   window.FDSRNetwork = {

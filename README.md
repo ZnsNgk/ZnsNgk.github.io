@@ -2,7 +2,7 @@
 
 [个人主页](https://znsngk.github.io/) · [成果展示](https://znsngk.github.io/works.html) · [FDSR](https://znsngk.github.io/works/fdsr/) · [NebulaGrid](https://znsngk.github.io/works/nebulagrid/) · [Inside CNN](https://znsngk.github.io/works/cnn/)
 
-中英文个人主页使用 HTML、CSS、JavaScript 和 Three.js。发布内容全部位于 [docs](docs/) 中，无需安装 npm 依赖或执行构建步骤。页面不调用外部翻译、统计或字体服务。
+中英文个人主页使用 HTML、CSS 和 JavaScript。首页和成果展示用 WebGL 2 绘制星云，FDSR 和 NebulaGrid 专题按需加载 Three.js。发布内容全部位于 [docs](docs/) 中，无需安装 npm 依赖或执行构建步骤。页面不调用外部翻译、统计或字体服务。
 
 ## 本地预览
 
@@ -23,7 +23,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 - [NebulaGrid 专题](http://127.0.0.1:8765/works/nebulagrid/index.html)
 - [Inside CNN 交互教程](http://127.0.0.1:8765/works/cnn/index.html)
 
-在运行命令的终端中按 `Ctrl+C` 停止服务。若端口被其他程序占用，可把命令和链接中的 `8765` 一起更换。推荐在浏览器中通过 HTTP 访问。双击 HTML 文件时，浏览器可能限制模块加载和剪贴板操作，网站会使用静态星云。
+在运行命令的终端中按 `Ctrl+C` 停止服务。若端口被其他程序占用，可把命令和链接中的 `8765` 一起更换。推荐在浏览器中通过 HTTP 访问。双击 HTML 文件时，浏览器可能限制模块加载和剪贴板操作，部分专题会使用静态插图。
 
 ## 发布到 GitHub Pages
 
@@ -36,8 +36,9 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 
 | 文件 | 维护内容 |
 | --- | --- |
-| [profile.js](docs/data/profile.js) | 关于我、教育、研究方向、论文、授权发明专利、科研项目、工程项目、技能和荣誉 |
-| [copy.js](docs/data/copy.js) | 导航、个人资料栏、页面标题、按钮和状态提示 |
+| [index.html](docs/index.html) | 姓名、学校、身份、关于我和教育经历。首屏中文写在元素中，英文写在对应的 `data-en` 属性中 |
+| [profile.js](docs/data/profile.js) | 研究方向、论文、授权发明专利、科研项目、工程项目、技能和荣誉 |
+| [copy.js](docs/data/copy.js) | 导航、页面标题、按钮和状态提示 |
 | [works.js](docs/data/works.js) | 专题顺序、封面和双语说明 |
 | [app.js](docs/assets/app.js) | 页面结构、联系方式、导航、语言切换及复制逻辑 |
 | [home.css](docs/assets/home.css) | 个人资料栏、教育时间轴、研究与工程卡片、手机排版 |
@@ -53,6 +54,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 - 荣誉与资质在 `honors` 数组中按时间倒序维护。每项共用一个 `year` 年份或时间段，`zh` 和 `en` 中分别填写标题和说明。
 - 首次访问时，中文浏览器显示中文，其余显示英文。手动选择记录在本站 `localStorage` 的 `px.language` 中，值为 `zh` 或 `en`。浏览器拒绝保存时仍可以在当前页切换。
 - 头像文件为 `docs/assets/avatar.jpg`。原始简历保留在发布目录之外，根目录的 PDF 和 `.preview/` 已列入 Git 忽略规则。
+- 首页简介和教育经历、成果页前三张卡片在外部脚本下载前即可阅读或点击。联系方式变化时，同步更新 `index.html` 的快速链接和 `app.js` 的联系方式。
 
 ## FDSR 成果展示
 
@@ -68,13 +70,15 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 
 素材与技术依据来自 [IEEE TIP 论文](https://doi.org/10.1109/TIP.2024.3368960) 和 [官方实现](https://github.com/ZnsNgk/FDSR)。首页图层是原理演示，建筑与漫画的局部对照来自图 7、8 的原始实验素材。建筑全图比较使用公共区域，局部比较按高清参考图对齐。漫画只收录文字局部。模型采用 32 个频段，由高到低重建，注意力顺序采用正式模型的 `h2l` 配置。
 
+首屏图层使用 `assets/urban-preview.webp`。进入对比和分频章节时加载原图 `assets/urban-fdsr.webp`，实验素材需保留原始精度。
+
 `assets/steps/` 含 32 步各 4 张原始可视化 PNG，分别对应图 11 的两种训练方式与空间域、频率域。每步单独归一化，不能直接叠加。图片随阅读进度加载，发布时请保留整个目录。图 10、12 的图表数值根据原始矢量图坐标估读，页面内已注明。
 
 ## NebulaGrid 产品展示
 
 [NebulaGrid 专题](docs/works/nebulagrid/index.html) 从首页「工程实践」和「成果展示」均可进入。桌面端滚动可从 3D 算力节点进入控制台，继续滚动可查看任务的四个阶段。点击步骤可直接跳转。手机、小高度窗口和减少动效模式通过按钮切换步骤。所有界面均为本地演示，使用虚构数据，不连接实际管理系统。
 
-- `nebulagrid.js` 和 `nebulagrid.css` 管理导航、章节、工作空间、动效及双语文案。`scene.js` 使用本站 Three.js 绘制首屏，缺少 WebGL 2、直接打开 HTML 或启用减少动效时使用 `cluster.webp`。
+- `nebulagrid.js` 和 `nebulagrid.css` 管理导航、章节、工作空间、动效及双语文案。首屏按显示尺寸选择 `cluster-840.webp`、`cluster-1024.webp` 或 `cluster.webp`。`scene.js` 在插图显示后加载 Three.js，缺少 WebGL 2、直接打开 HTML 或启用减少动效时保留插图。
 - `console.js` 和 `console.css` 负责资源总览与任务演示。`insights.js` 和 `insights.css` 负责节点共享范围、近 7/30/90 天的用量图和日期选择。各组件内的中英文、虚构数据和演示图示需同步维护。
 - 画廊封面与收尾分别使用 `cover.webp` 和 `lab.webp`。发布时保留专题目录和站点公共资源。功能依据为 [项目仓库](https://github.com/ZnsNgk/NebulaGrid) 及其中的[管理员手册](https://github.com/ZnsNgk/NebulaGrid/blob/main/guides/admin_manual.md)，实际安装见[部署教程](https://github.com/ZnsNgk/NebulaGrid/blob/main/docs/NebulaGrid_3.0_Full_Deployment_Tutorial.md)。
 
@@ -85,7 +89,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 - `scene.js` 绘制首屏网络示意图。`cnn.js` 管理导航、语言和动效，静态双语文案在 `index.html` 中，实验的动态文案在各自的脚本中。`practice.js` 提供两组练习。
 - 第一课的 `weights.js` 包含按教程 LeNet 结构重新训练的模型和十张 [MNIST](https://www.tensorflow.org/datasets/catalog/mnist) 样本。训练使用 60,000 张图像，共 14 轮。各输出通道分别量化到 8 位，`digits.js` 在浏览器中执行前向计算。发布版在 10,000 张标准测试图上识别正确 9,937 张。自由书写的效果受笔迹和预处理影响。
 - `handwriting.js` 将手写内容缩放并按重心居中，仅在本地处理。`kernel.js` 读取同一份 28 × 28 输入，支持编辑 3 × 3 教学核，或选择模型第一层的六个 5 × 5 卷积核。切换教学核、ReLU 和池化方式只影响实验台。
-- 第二课的 `pets.js` 使用六张 CC0 照片和 `pets/data.js` 中预先计算的特征图、类别激活图和残差实验分数。演示采用 torchvision 的 ImageNet 预训练 ResNet-34。教程版额外执行一次下采样，并以两个类别为输出。页面中的猫狗相对分数仅在选定的猫狗类别内归一化。具体计算和来源见[数据说明](docs/works/cnn/pets/credits.txt)。
+- 第二课的 `pets.js` 在读者接近实验或直接跳转时加载 `pets/data.js`，使用六张 CC0 照片和预先计算的特征图、类别激活图和残差实验分数。演示采用 torchvision 的 ImageNet 预训练 ResNet-34。教程版额外执行一次下采样，并以两个类别为输出。页面中的猫狗相对分数仅在选定的猫狗类别内归一化。具体计算和来源见[数据说明](docs/works/cnn/pets/credits.txt)。
 
 ## 添加独立成果专题
 
@@ -94,7 +98,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 1. 选择简短的项目标识，用小写英文字母、数字和连字符组成。创建 `docs/works/<项目标识>/index.html`，将该专题的素材放在同目录下。
 2. 在专题页中读取 `px.language` 以保持语言一致，使用 `../../works.html` 返回成果页。不同专题可使用各自的布局和互动方式。
 3. 在 `docs/data/works.js` 的数组里加入以下结构的记录，替换所有尖括号中的内容。封面路径相对于 `docs/works.html`，建议采用约 2.3∶1 的横幅。页面会根据 `slug` 自动链接到对应专题。
-4. 如果前三个专题有变化，同步更新 `docs/works.html` 中 `#gallery` 的链接、封面和简称。这样在脚本加载前就能打开专题。脚本加载后会按数组补齐双语文案和其余卡片。
+4. 如果前三个专题有变化，同步更新 `docs/works.html` 中 `#gallery` 的链接、封面和简称。封面 `src` 与上面的 `cover` 一致，`srcset` 使用宽 560 和 880 像素的 WebP 缩略图。替换原图时同步生成这两个尺寸，或移除该卡片的 `srcset`。这样在脚本加载前就能打开专题。脚本加载后会按数组补齐双语文案和其余卡片。
 
 ```js
 window.works = [
@@ -111,7 +115,7 @@ window.works = [
 
 首页左侧是个人资料栏，右侧展示简介、教育时间轴、研究方向、论文与工程项目。顶部导航固定显示，窄屏下可点右上角菜单展开。手机竖屏时资料区移到正文上方，时间轴和卡片根据正文可用宽度自动改成单栏。
 
-星云旁的按钮可以暂停动效，星云离开视口或页面进入后台时会暂停渲染。缺少 WebGL 2 或系统偏好减少动态效果时，显示同一场景的本地静态图。邮件复制需使用浏览器支持的安全上下文，受限时会选中邮箱地址，方便手动复制。
+首页与成果页先显示静态星云，在页面加载完成且星云进入视口后才初始化动画。浏览器报告省流量模式或 2G 网络时，默认暂停，可点播放按钮启动。星云离开视口或页面进入后台时会暂停渲染。缺少 WebGL 2 或系统偏好减少动态效果时，显示同一场景的本地静态图。邮件复制需使用浏览器支持的安全上下文，受限时会选中邮箱地址，方便手动复制。
 
 - Three.js 0.160.1，使用 [MIT 许可证](docs/assets/vendor/three-LICENSE.txt)。
 - Space Grotesk 可变字体，使用 [SIL Open Font License](docs/assets/vendor/space-grotesk-LICENSE.txt)。中文使用系统字体。

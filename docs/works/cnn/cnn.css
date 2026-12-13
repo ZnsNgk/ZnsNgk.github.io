@@ -53,7 +53,7 @@ button:disabled { cursor: default; opacity: .4; }
 .scene { position: absolute; left: 46%; right: -6%; top: var(--header); bottom: 0; }
 .scene::before {
   content: ""; position: absolute; inset: -5% -13% 0 -13%; z-index: -1;
-  background: url('../../assets/nebula.webp') center/contain no-repeat;
+  background: url('../../assets/nebula-960.webp') center/contain no-repeat;
   mask-image: radial-gradient(closest-side,black 25%,transparent); opacity: .6; mix-blend-mode: screen;
 }
 #network {
@@ -233,6 +233,7 @@ button:disabled { cursor: default; opacity: .4; }
   .repos p { font-size: 15px; margin: 12px 0 22px; }
 }
 @media (max-width:700px) {
+  .scene::before { background-image: url('../../assets/nebula-640.webp'); }
   :root { --header: 62px; }
   .mark { width: 46px; }
   .brand { gap: 10px; }

@@ -7,28 +7,98 @@
   <meta name="description" content="许鹏程，重庆邮电大学博士研究生。研究计算机视觉与可解释 AI，开发深度学习计算平台。">
   <title>许鹏程 Pengcheng Xu | 计算机视觉与 AI 系统</title>
   <link rel="icon" href="assets/px.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/vendor/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261214">
   <link rel="stylesheet" href="assets/home.css">
-  <script defer src="data/profile.js"></script>
-  <script defer src="data/copy.js"></script>
-  <script defer src="assets/app.js"></script>
-  <script defer src="assets/nebula.js"></script>
+  <script defer src="data/profile.js?v=20261214"></script>
+  <script defer src="data/copy.js?v=20261214"></script>
+  <script defer src="assets/app.js?v=20261214"></script>
+  <script defer src="assets/nebula.js?v=20261214" fetchpriority="low"></script>
 </head>
 <body data-page="home">
   <header></header>
   <main id="main">
     <div id="home" class="wrap academic">
       <aside class="sidebar">
-        <div id="identity"></div>
+        <div id="identity">
+          <img class="portrait" src="assets/avatar.jpg" width="144" height="144" alt="" fetchpriority="high">
+          <div class="identity-text">
+            <h1>许鹏程 <span lang="en">Pengcheng Xu</span></h1>
+            <p class="affiliation" data-en="Chongqing University of Posts and Telecommunications">重庆邮电大学</p>
+            <p class="position" data-en="PhD Student · AI Research &amp; Engineering">博士研究生 · AI 算法研发</p>
+          </div>
+          <div class="quick-links">
+            <a href="mailto:pxu204303@gmail.com">pxu204303@gmail.com</a>
+            <a href="https://orcid.org/0000-0002-3137-4801">ORCID</a>
+            <a href="https://github.com/ZnsNgk">GitHub</a>
+            <a href="works.html" data-en="Selected work">成果展示</a>
+          </div>
+        </div>
         <div class="side-art">
           <div class="nebula" aria-hidden="true"></div>
           <div class="motion-slot"></div>
         </div>
       </aside>
-      <div id="sections"></div>
+      <div id="sections">
+        <section id="about" class="block">
+          <h2><span aria-hidden="true">01</span><b data-en="About me">关于我</b></h2>
+          <div class="profile-grid">
+            <div class="profile-text">
+              <p data-en="I’m a PhD student in Computer Science and Technology at Chongqing University of Posts and Telecommunications. I study how vision models recover detail from low-resolution images and which features they rely on to interpret medical images.">我在重庆邮电大学攻读计算机科学与技术博士学位。我想弄清楚，视觉模型如何从低分辨率图像中恢复细节，又依据哪些特征识别医学影像。</p>
+              <p data-en="I build models in PyTorch and use ablation studies and visualizations to understand what each component does. I also maintain our lab’s multi-GPU servers and helped develop and deploy NebulaGrid, our open-source computing platform.">我用 PyTorch 实现模型，用消融实验和可视化分析各模块的作用。我也维护实验室的多 GPU 服务器，参与开发和部署了 NebulaGrid。</p>
+            </div>
+            <section id="education">
+              <h3 class="edu-title">
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="icon i-cap" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6q6 4 12 0v-6M22 9v7"/></svg>
+                <span data-en="Education">教育经历</span>
+              </h3>
+              <ol class="timeline">
+                <li>
+                  <span class="period" data-en="Sep 2022 – Present">2022.09 – 至今</span>
+                  <strong data-en="Chongqing University of Posts and Telecommunications">重庆邮电大学</strong>
+                  <span class="degree" data-en="PhD student in Computer Science and Technology">计算机科学与技术 · 博士在读</span>
+                </li>
+                <li>
+                  <span class="period" data-en="Sep 2019 – Jun 2022">2019.09 – 2022.06</span>
+                  <strong data-en="Chongqing Normal University">重庆师范大学</strong>
+                  <span class="degree" data-en="Master’s in Computer Technology">计算机技术 · 硕士</span>
+                </li>
+                <li>
+                  <span class="period" data-en="Sep 2015 – Jun 2019">2015.09 – 2019.06</span>
+                  <strong data-en="Chengxian College, Southeast University">东南大学成贤学院</strong>
+                  <span class="degree" data-en="Bachelor’s in Software Engineering">软件工程 · 本科</span>
+                </li>
+              </ol>
+            </section>
+          </div>
+          <div id="directions"></div>
+        </section>
+        <section class="block" id="research" hidden></section>
+        <section class="block" id="engineering" hidden></section>
+        <section class="block" id="contact" hidden></section>
+      </div>
     </div>
-    <noscript><h1>许鹏程 · Pengcheng Xu</h1><p>计算机视觉与 AI 系统 · Computer Vision &amp; AI Systems</p><a href="https://github.com/ZnsNgk">GitHub ↗</a></noscript>
+    <script>
+      // The profile can be read before any external script has arrived.
+      let profileLang = 'zh';
+      function localizeProfile(lang) {
+        if (lang === profileLang) return;
+        profileLang = lang;
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        document.querySelectorAll('[data-en]').forEach(el => {
+          if (!el.dataset.zh) el.dataset.zh = el.textContent;
+          el.textContent = el.dataset[lang];
+        });
+        document.querySelector('#identity h1').innerHTML = lang === 'zh'
+          ? '许鹏程 <span lang="en">Pengcheng Xu</span>'
+          : 'Pengcheng Xu <span lang="zh-CN">许鹏程</span>';
+      }
+      let initialLang = navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      try {
+        const saved = localStorage.getItem('px.language');
+        if (saved === 'en' || saved === 'zh') initialLang = saved;
+      } catch {}
+      if (initialLang === 'en') localizeProfile(initialLang);
+    </script>
   </main>
   <footer></footer>
   <div id="notice" role="status"></div>

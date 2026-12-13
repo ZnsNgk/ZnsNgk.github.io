@@ -413,8 +413,11 @@
     }
   }
   async function setup() {
-    if(loading || view || reduced.matches || location.protocol==='file:') return;
+    if(loading || view || paused || reduced.matches || location.protocol==='file:') return;
     loading=true;
+    // Give the static cluster the available bandwidth before requesting Three.js.
+    await host.querySelector('img').decode().catch(()=>{});
+    if(!visible || paused || reduced.matches) { loading=false; return; }
     const canvas=document.createElement('canvas');
     try {
       const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
@@ -446,6 +449,7 @@
     },
     setPaused(value) {
       paused=!!value; sync();
+      if(!paused && visible) setup();
       if(paused) draw();
     }
   };
