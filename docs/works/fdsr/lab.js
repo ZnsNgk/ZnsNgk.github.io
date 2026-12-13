@@ -158,29 +158,47 @@
       describeStep();
     };
 
-    // Keep only a few steps in memory. Decode a complete quartet before swapping it in.
-    const frames = new Map();
-    function load(n) {
-      if (frames.has(n)) return frames.get(n);
-      const request = Promise.all(rows.map(async name => {
-        const img = new Image(250, 362);
-        img.alt = '';
-        img.src = `assets/steps/${name}-${pad(n)}.png`;
-        await img.decode();
-        return img;
-      })).catch(() => {
-        if (frames.get(n) === request) frames.delete(n);
-        return null;
+    // Reuse in-flight and downloaded images. Only force decoding for a step
+    // about to be displayed, leaving the browser free to discard other bitmaps.
+    const cache = new Map();
+    function imageFor(name, n, priority) {
+      const src = `assets/steps/${name}-${pad(n)}.webp`;
+      const cached = cache.get(src);
+      if (cached) {
+        if (priority === 'high') cached.img.fetchPriority = 'high';
+        return cached.ready;
+      }
+      const img = new Image(250, 362);
+      img.alt = '';
+      img.decoding = 'async';
+      img.fetchPriority = priority;
+      const ready = new Promise(resolve => {
+        img.onload = () => resolve(img);
+        img.onerror = () => { cache.delete(src); resolve(null); };
       });
-      frames.set(n, request);
-      if (frames.size > 4) frames.delete(frames.keys().next().value);
-      return request;
+      cache.set(src, {img, ready});
+      img.src = src;
+      return ready;
+    }
+    function download(n, priority) {
+      return Promise.all(rows.map(name => imageFor(name, n, priority)));
+    }
+    async function load(n, priority) {
+      const images = await download(n, priority);
+      if (images.includes(null)) return null;
+      try {
+        await Promise.all(images.map(img => img.decode()));
+        return images;
+      } catch {
+        for (const img of images) cache.delete(img.getAttribute('src'));
+        return null;
+      }
     }
     function schedule() {
       clearTimeout(clock);
       if (!playing || !visible || document.hidden || displayed !== step) return;
       if (step === 32) return stopPlayback();
-      if (!navigator.connection?.saveData) load(step + 1);
+      if (!navigator.connection?.saveData) load(step + 1, 'auto');
       clock = setTimeout(() => select(step + 1), 880);
     }
     stopPlayback = () => {
@@ -188,12 +206,13 @@
       schedule();
       updateControls();
     };
-    async function render() {
+    async function render(priority = 'high') {
       if (displayed === step) return schedule();
       const n = step;
-      const images = await load(n);
+      const images = await load(n, priority);
       if (n !== step) return;
       if (!images) {
+        if (priority === 'low') return;
         stopPlayback();
         $('.lab-status span').textContent = t.error;
         retry.hidden = false;
@@ -258,6 +277,40 @@
       }
     });
     changeLanguage(language);
+    // Start after the hero, one quartet at a time. Follow the most recent
+    // selection in playback order, wrapping from step 32 back to step 1.
+    const pending = new Set(Array.from({length: 32}, (_, i) => i + 1));
+    let idle = false, warming = false;
+    function canWarm() {
+      const connection = navigator.connection;
+      return !document.hidden && navigator.onLine !== false && !connection?.saveData &&
+        !['slow-2g', '2g'].includes(connection?.effectiveType);
+    }
+    async function warm() {
+      if (!idle || warming || !canWarm()) return;
+      warming = true;
+      try {
+        while (pending.size && canWarm()) {
+          let n = step;
+          while (!pending.has(n)) n = n % 32 + 1;
+          pending.delete(n);
+          if (!near && n === step) await render('low');
+          else await download(n, 'low');
+        }
+      } finally {
+        warming = false;
+      }
+    }
+    function afterLoad() {
+      const start = () => { idle = true; warm(); };
+      if ('requestIdleCallback' in window) requestIdleCallback(start, {timeout: 1200});
+      else setTimeout(start, 200);
+    }
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad, {once: true});
+    window.addEventListener('online', warm);
+    navigator.connection?.addEventListener?.('change', warm);
+    document.addEventListener('visibilitychange', warm);
     document.addEventListener('visibilitychange', schedule);
     if ('IntersectionObserver' in window) {
       const preload = new IntersectionObserver(([entry]) => {
