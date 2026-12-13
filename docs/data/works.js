@@ -26,6 +26,18 @@ window.works = [
     }
   },
   {
+    slug: "autorunner",
+    cover: "works/autorunner/cover.webp",
+    zh: {
+      title: "AutoRunner · 单机实验队列",
+      description: "合上电脑，云端的实验还在跑。拖动时间轴，看一张 GPU 如何在一夜间接力跑完三组训练。"
+    },
+    en: {
+      title: "AutoRunner · Overnight jobs",
+      description: "Close your laptop while your cloud server keeps working. Scrub through a night of three training runs on one GPU."
+    }
+  },
+  {
     slug: "cnn",
     cover: "works/cnn/cover.webp",
     zh: {

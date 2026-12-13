@@ -350,6 +350,7 @@ window.profile = {
     engineering: [
       {
         title: "NebulaGrid",
+        icon: "server",
         role: "核心开发 · 已部署并开源",
         description: "为实验室的多台 GPU 服务器开发统一的 Web 管理平台，接入共享存储，支持节点监控、用户与文件管理、环境检查、任务管理与日志查看。部署后根据使用反馈持续改进交互。",
         tags: ["GPU 调度", "组内共享", "任务管理", "用量统计"],
@@ -357,7 +358,17 @@ window.profile = {
         url: "https://github.com/ZnsNgk/NebulaGrid"
       },
       {
+        title: "AutoRunner",
+        icon: "terminal",
+        role: "个人项目 · 单机实验队列",
+        description: "把 NebulaGrid 的 GPU 调度思路带到一台云服务器上。通过 SSH 批量提交实验，后台按顺序检查任务，自动分配符合要求的显卡。断开连接后，实验继续运行，每个任务都有独立日志。",
+        tags: ["批量提交", "GPU 调度", "SSH", "Conda"],
+        work: "autorunner",
+        url: "https://github.com/ZnsNgk/AutoRunner"
+      },
+      {
         title: "局域网大模型推理服务",
+        icon: "terminal",
         role: "个人实践",
         description: "用 llama.cpp 在本地部署 Qwen 模型，调试 GPU 卸载、KV 缓存、长上下文和多用户并发配置。设计了支持账户管理和会话历史的离线 Web 界面。",
         tags: ["llama.cpp", "Qwen", "GGUF", "WSL", "SQLite"],
@@ -365,6 +376,7 @@ window.profile = {
       },
       {
         title: "科研计算平台与 GPU 服务器",
+        icon: "cpu",
         role: "长期运维",
         description: "维护多 GPU 训练环境，排查驱动、显存、功耗与硬件故障，参与解决共享存储、磁盘阵列、网络和跨系统权限问题。",
         tags: ["Linux", "Windows Server", "CUDA", "NFS", "Samba", "RAID"],
@@ -401,6 +413,7 @@ window.profile = {
     engineering: [
       {
         title: "NebulaGrid",
+        icon: "server",
         role: "Core developer · Deployed and open source",
         description: "I helped build a web platform for our lab’s GPU servers and shared storage. It brings node monitoring, user and file management, environment checks, job management and logs into one interface. I refined the interface based on feedback after deployment.",
         tags: ["GPU scheduling", "Group sharing", "Job management", "Usage reports"],
@@ -408,7 +421,17 @@ window.profile = {
         url: "https://github.com/ZnsNgk/NebulaGrid"
       },
       {
+        title: "AutoRunner",
+        icon: "terminal",
+        role: "Personal project · Single-server job queue",
+        description: "I adapted NebulaGrid’s scheduling approach for a single cloud server. Submit a batch over SSH and the scheduler checks each job in order, assigning compatible GPUs as they free up. Jobs keep running after you disconnect, each with its own log.",
+        tags: ["Batch jobs", "GPU scheduling", "SSH", "Conda"],
+        work: "autorunner",
+        url: "https://github.com/ZnsNgk/AutoRunner"
+      },
+      {
         title: "Local LLM Inference Service",
+        icon: "terminal",
         role: "Personal project",
         description: "I deployed Qwen models with llama.cpp on a local network and tuned GPU offloading, KV cache usage, context length and concurrency. I also designed an offline web interface with user accounts and conversation history.",
         tags: ["llama.cpp", "Qwen", "GGUF", "WSL", "SQLite"],
@@ -416,6 +439,7 @@ window.profile = {
       },
       {
         title: "Research Computing and GPU Servers",
+        icon: "cpu",
         role: "Systems administration",
         description: "I maintain multi-GPU training environments and troubleshoot driver, memory, power and hardware issues. I also help resolve problems with shared storage, disk arrays, networking and access permissions across operating systems.",
         tags: ["Linux", "Windows Server", "CUDA", "NFS", "Samba", "RAID"],

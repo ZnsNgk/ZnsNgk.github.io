@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07070e">
+  <title>AutoRunner · 单机实验队列 | 许鹏程</title>
+  <meta name="description" content="源自 NebulaGrid 的单机任务调度器。通过 SSH 批量提交训练，让一台云服务器在后台接力运行。">
+  <link rel="icon" href="../../assets/px.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261214">
+  <link rel="stylesheet" href="autorunner.css">
+  <script defer src="ridges.js"></script>
+  <script defer src="autorunner.js"></script>
+</head>
+<body>
+  <header>
+    <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
+    <div class="wrap bar">
+      <div class="brand">
+        <a class="logo" href="../../index.html" aria-label="PX · Home">
+          <svg class="mark" aria-hidden="true" viewBox="0 0 72 36" fill="currentColor">
+            <path d="M11 3h18c14 0 11 20-3 20H13l-3 10H2l5.2-16H26c4.7 0 6.1-7 1.8-7H8.7z"/>
+            <path d="M36 3h9l5 9 9-9h10L53.5 18 62 33H52l-5-10-10 10H26l17-16z"/>
+            <circle cx="68" cy="30" r="3.3" fill="#a47aff"/>
+          </svg>
+        </a>
+        <a class="return" href="../../works.html"><span data-icon="left"></span><span data-en="Selected work">成果展示</span></a>
+      </div>
+      <nav id="nav">
+        <a href="#intro" data-en="Overview">概览</a>
+        <a href="#queue" data-en="Queue">任务队列</a>
+        <a href="#gpu" data-en="GPUs">显卡调度</a>
+        <a href="#terminal" data-en="Terminal">终端面板</a>
+        <a href="#deploy" data-en="Setup">部署</a>
+      </nav>
+      <div class="tools">
+        <button id="ambient" class="round" type="button" aria-label="暂停动效" aria-pressed="false"><span data-icon="pause"></span><span data-icon="play"></span></button>
+        <div class="locale" role="group" aria-label="Language">
+          <span data-icon="globe"></span>
+          <button type="button" data-lang="zh" lang="zh-CN" aria-label="中文">中</button><span>/</span>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        </div>
+        <button type="button" class="menu-toggle" aria-controls="nav" aria-expanded="false" aria-label="导航菜单"><span data-icon="menu"></span><span data-icon="close"></span></button>
+      </div>
+    </div>
+    <div id="progress"></div>
+  </header>
+  <main id="main">
+    <section id="intro" aria-labelledby="product">
+      <div class="cosmos" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="hero-copy">
+          <div class="eyebrow"><i class="spark"></i><span data-en="Single-server job scheduler">云服务器上的单机实验队列</span></div>
+          <h1 id="product" lang="en">AutoRunner</h1>
+          <div class="tagline" data-en="Log off. Training goes on.">合上电脑，实验继续。</div>
+          <p data-en="Queue your training runs over SSH. Even after you disconnect, the background scheduler starts the next run as soon as the GPU is free.">一次提交多组训练。断开 SSH 后，云端的后台调度器会在 GPU 空闲时自动启动下一组。</p>
+          <div class="actions">
+            <a class="btn primary" href="#queue"><span data-en="Try the queue">体验任务队列</span><span data-icon="down"></span></a>
+            <a class="jump" href="#deploy"><span data-en="Set up">部署到云端</span><span data-icon="arrow"></span></a>
+          </div>
+        </div>
+        <a class="cue" href="#queue"><i></i><span data-en="Scroll through a night of training">向下滚动，看一夜的训练</span></a>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="halo"></div>
+        <img src="terminal.webp" srcset="terminal-800.webp 800w, terminal.webp 1448w"
+             sizes="(max-width: 900px) min(110vw,710px), min(58vw,950px,99svh)"
+             width="1448" height="1086" fetchpriority="high" alt="">
+        <i class="flash"></i><i class="flash"></i><i class="flash"></i>
+      </div>
+    </section>
+
+    <section id="queue" class="chapter" aria-labelledby="queue-title">
+      <div class="stage">
+        <div class="heading">
+          <div class="kicker" lang="en">01 / OVERNIGHT</div>
+          <h2 id="queue-title" data-en="One GPU. Three runs. One night.">一张卡，跑完三组实验。</h2>
+          <p data-en="Three commands, each with a different seed. Drag the timeline to see one training run pick up where the last one ends.">同一份代码，三个随机种子。拖动时间轴，看三组训练如何在一张 GPU 上依次运行。</p>
+        </div>
+        <div class="night pane">
+          <div class="sky">
+            <div class="dawn"></div>
+            <div class="moon"></div>
+            <canvas id="ridges" width="2200" height="400" aria-hidden="true"></canvas>
+            <div class="clock">
+              <time id="time">23:20</time>
+              <span id="report"></span>
+            </div>
+            <span class="offline"><span data-icon="disconnect"></span><span data-en="SSH disconnected">SSH 已断开</span></span>
+          </div>
+          <div class="timeline">
+            <button class="round" id="play" data-action="play" type="button" aria-label="播放演示"><span data-icon="play"></span><span data-icon="pause"></span><span data-icon="restart"></span></button>
+            <div class="scrub">
+              <input type="range" min="0" max="480" step="1" value="80" id="hour" aria-label="模拟时间">
+              <div class="ticks" aria-hidden="true"><span>22:00</span><span>00:00</span><span>02:00</span><span>04:00</span><span>06:00</span></div>
+            </div>
+          </div>
+          <ol class="runs">
+            <li><span class="num">01</span><code>train.py <b>--seed 1</b></code><span class="period">22:00 – 00:30</span><div class="track"><i></i></div><span class="status"></span></li>
+            <li><span class="num">02</span><code>train.py <b>--seed 2</b></code><span class="period">00:30 – 03:30</span><div class="track"><i></i></div><span class="status"></span></li>
+            <li><span class="num">03</span><code>train.py <b>--seed 3</b></code><span class="period">03:30 – 06:00</span><div class="track"><i></i></div><span class="status"></span></li>
+          </ol>
+        </div>
+        <div class="note">
+          <span data-en="Simulated runs · Times are illustrative">模拟演示 · 运行时间仅作示意</span>
+          <span data-en="A failed job won’t stop the rest of the queue.">即使某一组失败，其余任务仍会继续。</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="gpu" class="chapter" aria-labelledby="gpu-title">
+      <div class="stage">
+        <div class="heading">
+          <div class="kicker" lang="en">02 / GPU SCHEDULING</div>
+          <h2 id="gpu-title" data-en="The right GPU for each job.">选好型号，自动分配。</h2>
+          <p data-en="Choose the GPU count and models. AutoRunner checks jobs in order. If one is waiting for a specific model, a later job can use another free GPU.">选好卡数和型号，AutoRunner 按提交顺序检查任务。前面的任务在等指定型号时，后面的任务可以先用其他空闲卡。</p>
+        </div>
+        <div class="routing pane">
+          <div class="config">
+            <span id="choose" data-en="GPU for job 02">任务 02 允许使用的显卡</span>
+            <div class="switch" role="group" aria-labelledby="choose">
+              <button type="button" aria-pressed="true" data-en="RTX 4090 only">仅 RTX 4090</button>
+              <button type="button" aria-pressed="false" data-en="Any model">不限型号</button>
+            </div>
+          </div>
+          <div class="diagram">
+            <ol class="jobs">
+              <li><span class="num">01</span><div><strong data-en="Baseline">基线训练</strong><small>RTX 4090</small></div><span class="state"></span></li>
+              <li><span class="num">02</span><div><strong data-en="Fine-tuning">模型微调</strong><small id="model">RTX 4090</small></div><span class="state"></span></li>
+              <li><span class="num">03</span><div><strong data-en="Validation">模型验证</strong><small data-en="Any model">不限型号</small></div><span class="state"></span></li>
+            </ol>
+            <svg class="wires" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+              <path/><path/><path/><path/>
+            </svg>
+            <div class="devices">
+              <div class="device"><div class="chip" aria-hidden="true"><i></i></div><div><small>GPU 0</small><strong>RTX 4090</strong><span></span></div></div>
+              <div class="device"><div class="chip" aria-hidden="true"><i></i></div><div><small>GPU 1</small><strong>A100</strong><span></span></div></div>
+            </div>
+          </div>
+          <div class="explain">
+            <p id="match" role="status"></p>
+            <button class="jump" id="release" type="button"><span></span><span data-icon="arrow"></span></button>
+          </div>
+        </div>
+        <div class="note"><span data-en="Simulated allocation · Two GPUs on one server">模拟分配 · 单机双卡</span><span data-en="Each GPU runs one job at a time. CPU-only jobs are supported too.">每张卡由一个任务独占，也支持纯 CPU 任务。</span></div>
+      </div>
+    </section>
+
+    <section id="terminal" class="chapter" aria-labelledby="terminal-title">
+      <div class="stage">
+        <div class="heading">
+          <div class="kicker" lang="en">03 / TERMINAL</div>
+          <h2 id="terminal-title" data-en="Back in the loop over SSH.">一连上，就知道跑到哪了。</h2>
+          <p data-en="Reconnect over SSH to see the queue and GPU usage. The terminal refreshes every two seconds. Close it whenever you like.">重新连上 SSH，打开终端面板。任务状态和显卡占用每两秒刷新一次，看完就可以退出。</p>
+        </div>
+        <div class="workbench">
+          <div class="options">
+            <button type="button" aria-pressed="true" aria-keyshortcuts="B"><kbd>B</kbd><span data-en="Submit a batch">批量提交</span></button>
+            <p data-en="Paste a list of commands or import a text file. Each line becomes a separate job with the same environment, directory and GPU settings.">粘贴多行命令，或导入文本文件。每行都是独立任务，环境、目录和显卡需求只填一次。</p>
+            <button type="button" aria-pressed="false" aria-keyshortcuts="L"><kbd>L</kbd><span data-en="Follow the logs">跟踪日志</span></button>
+            <p hidden data-en="Each run has its own log. Follow new lines as they arrive, or pause the view to check an earlier epoch.">每个任务单独保存日志。可以跟着最新输出看训练进度，也能暂停滚动，仔细看上一轮的结果。</p>
+            <button type="button" aria-pressed="false" aria-keyshortcuts="E"><kbd>E</kbd><span data-en="Bring your environment">迁移环境</span></button>
+            <p hidden data-en="Import a Conda ZIP from a compatible Linux server. AutoRunner repairs paths and checks dependencies before releasing jobs waiting on that environment.">从同架构的 Linux 服务器带来 Conda 环境压缩包。后台导入、修复路径并检查依赖，成功后再启动等候这个环境的任务。</p>
+          </div>
+          <div class="screen">
+            <div class="shell pane">
+              <div class="shell-bar"><i></i><span>ssh · gpu-01</span></div>
+              <div class="shell-body">
+                <div class="prompt"><span>~</span> python auto_run.py ui</div>
+                <div class="views">
+                  <div>
+                    <h3 data-en="Batch submission">批量提交</h3>
+                    <div class="env"><span>torch</span><span>/data/vision</span><span>1 × RTX 4090</span></div>
+                    <code>python train.py <b>--seed 1</b><br>python train.py <b>--seed 2</b><br>python train.py <b>--seed 3</b><i class="cursor"></i></code>
+                    <p data-en="3 commands · Ready to submit">3 条命令 · 等待提交</p>
+                  </div>
+                  <div hidden>
+                    <h3>task-2.log</h3>
+                    <div class="env"><span>GPU 0</span><span>RTX 4090</span><span>seed 2</span></div>
+                    <code>Epoch 48/100 <b>loss 0.0426</b><br>Epoch 49/100 <b>loss 0.0411</b><br>Epoch 50/100 <b>loss 0.0398</b><i class="cursor"></i></code>
+                    <p data-en="Following · 02:00">正在跟随 · 02:00</p>
+                  </div>
+                  <div hidden>
+                    <h3 data-en="Import Conda environment">导入 Conda 环境</h3>
+                    <div class="env"><span>/data/torch.zip</span><span>→ torch</span></div>
+                    <code><span data-en="✓ Archive extracted">✓ 解压环境</span><br><span data-en="✓ Paths repaired">✓ 修复路径</span><br><span data-en="✓ Dependencies checked">✓ 检查依赖</span></code>
+                    <p data-en="Environment ready · torch">环境就绪 · torch</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="note"><span data-en="Panel preview · Sample data">界面示意 · 模拟数据</span><span data-en="Select a feature to preview it">点选功能，切换预览</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="deploy" aria-labelledby="end-title">
+      <img loading="lazy" decoding="async" src="dawn.webp" srcset="dawn-1040.webp 1040w, dawn.webp 1938w" sizes="100vw" width="1938" height="812" alt="">
+      <div class="wrap">
+        <div class="eyebrow"><i class="spark"></i><a href="../nebulagrid/index.html"><span data-en="From NebulaGrid">源自 NebulaGrid</span><span data-icon="arrow"></span></a></div>
+        <h2 id="end-title"><span data-en="Your server works.">把训练交给云端。</span><span class="gradient" data-en="You get some rest.">把夜晚留给自己。</span></h2>
+        <p data-en="AutoRunner brings NebulaGrid’s scheduling to a single Linux server. A local JSON file keeps the queue. No database or extra network port required.">AutoRunner 把实验室的调度能力带到一台 Linux 云服务器上。队列状态存在本地 JSON 文件里，无需数据库，也不用额外开放端口。</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/ZnsNgk/AutoRunner#安装" target="_blank" rel="noopener noreferrer"><span data-en="Setup guide">查看部署指南</span><span data-icon="external"></span></a>
+          <a class="jump" href="https://github.com/ZnsNgk/AutoRunner" target="_blank" rel="noopener noreferrer">GitHub<span data-icon="external"></span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="text-link" href="../../works.html"><span data-icon="left"></span><span data-en="Selected work">成果展示</span></a>
+      <span data-en="Pengcheng Xu">许鹏程</span>
+      <a class="text-link" href="#intro"><span data-en="Back to top">回到顶部</span><span data-icon="up"></span></a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 许鹏程 · Pengcheng Xu
 
-[个人主页](https://znsngk.github.io/) · [成果展示](https://znsngk.github.io/works.html) · [FDSR](https://znsngk.github.io/works/fdsr/) · [NebulaGrid](https://znsngk.github.io/works/nebulagrid/) · [Inside CNN](https://znsngk.github.io/works/cnn/)
+[个人主页](https://znsngk.github.io/) · [成果展示](https://znsngk.github.io/works.html) · [FDSR](https://znsngk.github.io/works/fdsr/) · [NebulaGrid](https://znsngk.github.io/works/nebulagrid/) · [AutoRunner](https://znsngk.github.io/works/autorunner/) · [Inside CNN](https://znsngk.github.io/works/cnn/)
 
 中英文个人主页使用 HTML、CSS 和 JavaScript。首页和成果展示用 WebGL 2 绘制星云，FDSR 和 NebulaGrid 专题按需加载 Three.js。发布内容全部位于 [docs](docs/) 中，无需安装 npm 依赖或执行构建步骤。页面不调用外部翻译、统计或字体服务。
 
@@ -18,9 +18,11 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 - [授权发明专利](http://127.0.0.1:8765/#patents)
 - [科研项目](http://127.0.0.1:8765/#grants)
 - [荣誉与资质](http://127.0.0.1:8765/#honors)
+- [工程实践](http://127.0.0.1:8765/#engineering)
 - [成果展示](http://127.0.0.1:8765/works.html)
 - [FDSR 专题](http://127.0.0.1:8765/works/fdsr/index.html)
 - [NebulaGrid 专题](http://127.0.0.1:8765/works/nebulagrid/index.html)
+- [AutoRunner 专题](http://127.0.0.1:8765/works/autorunner/index.html)
 - [Inside CNN 交互教程](http://127.0.0.1:8765/works/cnn/index.html)
 
 在运行命令的终端中按 `Ctrl+C` 停止服务。若端口被其他程序占用，可把命令和链接中的 `8765` 一起更换。推荐在浏览器中通过 HTTP 访问。双击 HTML 文件时，浏览器可能限制模块加载和剪贴板操作，部分专题会使用静态插图。
@@ -54,7 +56,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs
 - 荣誉与资质在 `honors` 数组中按时间倒序维护。每项共用一个 `year` 年份或时间段，`zh` 和 `en` 中分别填写标题和说明。
 - 首次访问时，中文浏览器显示中文，其余显示英文。手动选择记录在本站 `localStorage` 的 `px.language` 中，值为 `zh` 或 `en`。浏览器拒绝保存时仍可以在当前页切换。
 - 头像文件为 `docs/assets/avatar.jpg`。原始简历保留在发布目录之外，根目录的 PDF 和 `.preview/` 已列入 Git 忽略规则。
-- 首页简介和教育经历、成果页前三张卡片在外部脚本下载前即可阅读或点击。联系方式变化时，同步更新 `index.html` 的快速链接和 `app.js` 的联系方式。
+- 首页简介和教育经历、成果页前四张卡片在外部脚本下载前即可阅读或点击。联系方式变化时，同步更新 `index.html` 的快速链接和 `app.js` 的联系方式。
 
 ## FDSR 成果展示
 
@@ -86,6 +88,13 @@ FDSR 专题在页面加载完成后利用浏览器空闲时间，先准备默认
 - `console.js` 和 `console.css` 负责资源总览与任务演示。`insights.js` 和 `insights.css` 负责节点共享范围、近 7/30/90 天的用量图和日期选择。各组件内的中英文、虚构数据和演示图示需同步维护。
 - 画廊封面与收尾分别使用 `cover.webp` 和 `lab.webp`。发布时保留专题目录和站点公共资源。功能依据为 [项目仓库](https://github.com/ZnsNgk/NebulaGrid) 及其中的[管理员手册](https://github.com/ZnsNgk/NebulaGrid/blob/main/guides/admin_manual.md)，实际安装见[部署教程](https://github.com/ZnsNgk/NebulaGrid/blob/main/docs/NebulaGrid_3.0_Full_Deployment_Tutorial.md)。
 
+## AutoRunner 产品展示
+
+[AutoRunner 专题](docs/works/autorunner/index.html) 从首页「工程实践」和「成果展示」均可进入。页面根据[项目说明](https://github.com/ZnsNgk/AutoRunner#readme)演示单机实验调度，使用浏览器内的模拟数据，不会连接服务器或执行命令。
+
+- 拖动时间轴或播放一夜的训练，观察三组单卡实验依次运行。双卡示例允许切换任务 02 的型号要求，模拟前一个任务释放显卡。滚动到终端面板后，可点击选项或按 B、L、E 切换预览。
+- `index.html`、`autorunner.css` 和 `autorunner.js` 管理文案、布局和交互，`ridges.js` 绘制时间轴背景。首屏、收尾和画廊封面使用专题目录内的 `terminal`、`dawn` 和 `cover` 系列 WebP。首页插画为 [autorunner.svg](docs/assets/autorunner.svg)。
+
 ## Inside CNN 交互教程
 
 [Inside CNN](docs/works/cnn/index.html) 将 [CNN_Course](https://github.com/ZnsNgk/CNN_Course) 和 [CNN_Cats_vs_Dogs_Course](https://github.com/ZnsNgk/CNN_Cats_vs_Dogs_Course) 放在同一专题。两课都可直接打开 HTML 体验。发布时保留整个 `docs/works/cnn/` 和公共资源目录，无需推理服务器。页尾的知乎文章链接取自两个仓库的 README。
@@ -97,12 +106,12 @@ FDSR 专题在页面加载完成后利用浏览器空闲时间，先准备默认
 
 ## 添加独立成果专题
 
-当前 `window.works` 已收录 FDSR、NebulaGrid 和 Inside CNN。每条记录对应一张可点击的专题卡片，按数组顺序排列。桌面端每行 3 张，平板 2 张，手机 1 张。需要在首页工程卡片中加入「查看专题」时，在 `profile.js` 对应项目的中英文条目中填写可选的 `work` 字段，值与专题的 `slug` 相同。`url` 继续指向 GitHub。
+当前 `window.works` 按顺序收录 FDSR、NebulaGrid、AutoRunner 和 Inside CNN。正好四个专题时，宽屏每行 4 张，中屏 2 张，手机 1 张。其他数量沿用桌面端 3 列布局。需要在首页工程卡片中加入「查看专题」时，在 `profile.js` 对应项目的中英文条目中填写可选的 `work` 字段，值与专题的 `slug` 相同。`url` 继续指向 GitHub，`icon` 选择 `app.js` 中的图标。首页横幅的插图在 `home.css` 中按 `data-work` 指定。
 
 1. 选择简短的项目标识，用小写英文字母、数字和连字符组成。创建 `docs/works/<项目标识>/index.html`，将该专题的素材放在同目录下。
 2. 在专题页中读取 `px.language` 以保持语言一致，使用 `../../works.html` 返回成果页。不同专题可使用各自的布局和互动方式。
 3. 在 `docs/data/works.js` 的数组里加入以下结构的记录，替换所有尖括号中的内容。封面路径相对于 `docs/works.html`，建议采用约 2.3∶1 的横幅。页面会根据 `slug` 自动链接到对应专题。
-4. 如果前三个专题有变化，同步更新 `docs/works.html` 中 `#gallery` 的链接、封面和简称。封面 `src` 与上面的 `cover` 一致，`srcset` 使用宽 560 和 880 像素的 WebP 缩略图。替换原图时同步生成这两个尺寸，或移除该卡片的 `srcset`。这样在脚本加载前就能打开专题。脚本加载后会按数组补齐双语文案和其余卡片。
+4. 如果前四个专题有变化，同步更新 `docs/works.html` 中 `#gallery` 的链接、封面和简称。封面 `src` 与上面的 `cover` 一致，`srcset` 使用宽 560 和 880 像素的 WebP 缩略图。替换原图时同步生成这两个尺寸，或移除该卡片的 `srcset`。这样在脚本加载前就能打开专题。脚本加载后会按数组补齐双语文案和其余卡片。
 
 ```js
 window.works = [

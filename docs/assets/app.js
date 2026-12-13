@@ -81,7 +81,8 @@
         img.removeAttribute('srcset');
         img.src = item.cover;
       }
-      card.querySelector('.feature-body').innerHTML = `<h2>${item[lang].title}</h2><p>${item[lang].description}</p>
+      const heading = item[lang].title.replace(' · ', '<span class="feature-divider"> · </span>');
+      card.querySelector('.feature-body').innerHTML = `<h2>${heading}</h2><p>${item[lang].description}</p>
         <span class="text-link">${copy.open}${icon('arrow')}</span>`;
     });
   }
@@ -181,8 +182,8 @@
     $('#research').innerHTML = renderResearch(p);
     $('#engineering').innerHTML = `
       ${title('03',copy.engineering)}
-      <div class="projects">${p.engineering.map((d,i)=>`<article class="panel project">
-        <div class="meta">${icon(['server','terminal','cpu'][i])}${d.role}</div>
+      <div class="projects">${p.engineering.map(d=>`<article class="panel project"${d.work ? ` data-work="${d.work}"` : ''}>
+        <div class="meta">${icon(d.icon || 'terminal')}${d.role}</div>
         <h3>${d.title}</h3><p>${d.description}</p>${tags(d.tags)}
         ${d.work || d.url ? `<div class="project-links">
           ${d.work ? `<a class="btn primary" href="works/${d.work}/index.html">${copy.open}${icon('arrow')}</a>` : ''}
